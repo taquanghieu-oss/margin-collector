@@ -3,20 +3,10 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 
 const SITES = process.env.SITES_FILE ? require(process.env.SITES_FILE) : {
-  Vietcap:  'https://www.vietcap.com.vn/tin-tuc/tin-ky-quy',
-  VPS:      'https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-112026',
-  HSC:      'https://www.hsc.com.vn/vi/danh-sach-chung-khoan-duoc-phep-giao-dich',
   SSI:      'https://www.ssi.com.vn/khach-hang-ca-nhan/giao-dich-ky-quy',
-  VPBankS:  'https://www.vpbanks.com.vn/',
-  TCBS:     'https://www.tcbs.com.vn/',
-  Mirae:    'https://masvn.com/',
-  KIS:      'https://kisvn.vn/',
-  MBS:      'https://www.mbs.com.vn/',
+  VPBankS:  'https://www.vpbanks.com.vn/quan-he-co-dong?category=danh-muc-ky-quy',
   VNDIRECT: 'https://www.vndirect.com.vn/dich-vu-chung-khoan/san-pham-dich-vu/margin/danh-muc-ky-quy/',
-  ACBS:     'https://acbs.com.vn/',
-  Kafi:     'https://www.kafi.vn/',
-  FPTS:     'https://fpts.com.vn/',
-  VBSE:     'https://www.vbse.vn/taxonomy-khach-hang-ca-nhan/danh-muc-ky-quy/',
+  TCBS:     'https://www.tcbs.com.vn/ca-nhan/co-phieu-istock/vay-ky-quy-margin/han-muc-vay-ky-quy/',
 };
 
 // bỏ dấu để so khớp "ký quỹ" / "ky-quy" / "kyquy"
