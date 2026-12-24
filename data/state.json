@@ -98,7 +98,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-24T09:57:02.018Z",
+  "at": "2026-12-24T10:04:29.909Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -129,10 +129,8 @@
     "notes": []
    },
    "Mirae Asset": {
-    "ok": true,
-    "isNew": false,
-    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
-    "notes": []
+    "ok": false,
+    "error": "page.waitForSelector: Timeout 45000ms exceeded."
    },
    "MBS": {
     "ok": true,
