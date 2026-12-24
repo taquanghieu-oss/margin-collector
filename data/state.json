@@ -63,10 +63,18 @@
    "name": "DNSE 12-2026.pdf",
    "url": "https://drive.google.com/uc?export=download&id=1zENL9agmspLtQkbcPuheqSfFMXWpOvjp",
    "at": "2026-12-24T05:12:30.589Z"
+  },
+  {
+   "id": "Mirae Asset-715d813e4259",
+   "broker": "Mirae Asset",
+   "kind": "pdf",
+   "name": "1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
+   "url": "https://www.masvn.com/api/attachment/file/1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
+   "at": "2026-12-24T05:19:17.630Z"
   }
  ],
  "last": {
-  "at": "2026-12-24T05:12:30.589Z",
+  "at": "2026-12-24T05:19:17.630Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -91,40 +99,36 @@
     ]
    },
    "VPS": {
-    "ok": true,
-    "isNew": false,
-    "name": "VPS 11.2026",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: net::ERR_CONNECTION_TIMED_OUT at https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-102026"
    },
    "Mirae Asset": {
-    "ok": false,
-    "error": "Không thấy bài cập nhật danh mục"
+    "ok": true,
+    "isNew": true,
+    "name": "1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
+    "notes": []
    },
    "MBS": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
     "notes": []
    },
-   "ACBS": {
-    "ok": false,
-    "error": "page.goto: Timeout 60000ms exceeded."
-   },
    "FPTS": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "danh-muc-ky-quy-15122026.pdf",
     "notes": []
    },
    "Yuanta": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "YSVN_MarginStock_20261214-1.pdf",
     "notes": []
    },
    "DNSE": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "DNSE 12-2026.pdf",
     "notes": []
    }
