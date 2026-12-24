@@ -34,23 +34,23 @@
   }
  ],
  "last": {
-  "at": "2026-12-24T04:51:56.612Z",
+  "at": "2026-12-24T05:01:52.530Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "Danh muc margin 04.09.2026 .pdf",
     "notes": []
    },
    "KIS": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "danh-mục-chứng-khoán-giao-dịch-ký-quỹ-20261201.pdf",
     "notes": []
    },
    "VBSE": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
     "notes": [
      "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-baf/",
@@ -60,7 +60,7 @@
    },
    "VPS": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "VPS 11.2026",
     "notes": []
    }
