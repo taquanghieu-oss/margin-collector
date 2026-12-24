@@ -98,11 +98,13 @@
   }
  ],
  "last": {
-  "at": "2026-12-24T10:45:32.894Z",
+  "at": "2026-12-24T10:53:49.280Z",
   "brokers": {
    "Vietcap": {
-    "ok": false,
-    "error": "Trang trả lỗi 400: https://www.vietcap.com.vn/tin-tuc/tin-ky-quy"
+    "ok": true,
+    "isNew": false,
+    "name": "Danh muc margin 04.09.2026 .pdf",
+    "notes": []
    },
    "KIS": {
     "ok": true,
@@ -121,8 +123,10 @@
     ]
    },
    "VPS": {
-    "ok": false,
-    "error": "page.goto: net::ERR_CONNECTION_TIMED_OUT at https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-102026"
+    "ok": true,
+    "isNew": false,
+    "name": "VPS 11.2026",
+    "notes": []
    },
    "Mirae Asset": {
     "ok": true,
