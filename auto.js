@@ -68,7 +68,7 @@
       if (!v) confirmDate(item.broker, stocks, date);
       if (!v || stocks.length < v.stocks.length) return true;
       const changed = JSON.stringify(v.stocks) !== JSON.stringify(stocks);
-      v.stocks = stocks; v.check = checkNumbering(text, stocks);
+      v.stocks = stocks; v.check = buildCheck(text, stocks);
       saveData(data);
       if (changed && latestOf(data[item.broker])[0] === v) recordHistory(item.broker, v);
       else if (changed) { // bản cũ hơn: sửa số trong lịch sử, giữ nguyên thứ tự
@@ -88,7 +88,7 @@
       const s = await (await fetch('state.json?t=' + Date.now(), { cache: 'no-store' })).json();
       for (const item of s.items) {
         const old = done()[item.id];
-        if (old && !old.held && old.pv !== PARSER_VERSION && await reread(item).catch(() => false)) mark(item.id, { ...old, pv: PARSER_VERSION });
+        if (old && (!old.held || alreadySaved(item)) && old.pv !== PARSER_VERSION && await reread(item).catch(() => false)) mark(item.id, { ...old, pv: PARSER_VERSION });
         if (old) continue;
         let r;
         try { r = await importItem(item); } catch (e) { r = { held: e.message }; }

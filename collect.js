@@ -31,6 +31,6 @@ const sources = process.env.SOURCES_FILE ? require(path.resolve(process.env.SOUR
   fs.writeFileSync('data/state.json', JSON.stringify(state, null, 1));
   fs.rmSync('site', { recursive: true, force: true });
   fs.cpSync('data', 'site', { recursive: true });
-  fs.writeFileSync('site/index.html', fs.readFileSync('tool.html', 'utf8') + '\n<script src="auto.js"></script>');
+  fs.writeFileSync('site/index.html', fs.readFileSync('tool.html', 'utf8') + `\n<script src="auto.js?v=${Date.now()}"></script>`);
   fs.copyFileSync('auto.js', 'site/auto.js');
 })();

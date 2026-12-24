@@ -70,6 +70,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 </div></div>
 <div class="container">
   <div id="overview" class="content active">
+    <div id="ready" role="status" hidden></div>
     <div class="card"><h2 id="noticeTitle">Cần chú ý</h2><ul id="notices"></ul></div>
     <div class="card"><h2>Danh mục đang lưu</h2><p class="hint">Bấm vào một công ty để xem chi tiết. Số thay đổi là so với bản liền trước.</p><div class="scroll" id="overviewTable"></div></div>
     <div class="card" id="hotCard" hidden><h2>Mã được nhiều công ty cùng thay đổi</h2><div id="hot"></div></div>
@@ -237,6 +238,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 
                 const markdown = enhanceMarkdownFromPdf(fullText);
                 document.getElementById('markdownInput').value = markdown;
+                lastPdfRead = { text: markdown.trim(), rows: readByPosition(pages) };
                 lastPdfFilenameDate = extractDateFromFilename(file.name);
                 const box = document.getElementById('brokerSelect');
                 const guess = guessBrokerFromFile(file.name, markdown);
@@ -591,7 +593,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                     dateSource: docDate ? (contentDate ? 'file' : 'filename') : 'upload',
                     fileMonth: isVBSE ? extractVBSEMonth(markdown) : null,
                     source: 'Markdown',
-                    check: checkNumbering(markdown, stocks),
+                    check: buildCheck(markdown, stocks),
                     stocks: stocks
                 };
 
@@ -1288,6 +1290,8 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                 return;
             }
 
+            const risky = activeBrokers.map(b => { const k = Object.keys(getData()).find(x => b.names.some(n => n.toLowerCase() === x.toLowerCase())), v = latestOf(getData()[k])[0]; return versionProblems(v).length ? k + ': số liệu có dấu hiệu sai' : !checkLevel(v) ? k + ': chưa kiểm được' : ''; }).filter(Boolean);
+            if (risky.length && !confirm('CẢNH BÁO trước khi dùng báo cáo:\n\n' + risky.join('\n') + '\n\nVẫn xuất Excel?')) return;
             const colorA = 'FCE4D6', colorB = 'DDEBF7'; // xen kẽ theo từng nhóm mã
             let rowsXml = `<Row ss:Height="32">
                 <Cell ss:StyleID="header"><Data ss:Type="String">CTCK</Data></Cell>
@@ -1429,8 +1433,73 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             showAlert(`✅ Đã xuất ${codes.length} mã × ${activeBrokers.length} broker (đang theo dõi)`, 'success');
         }
 
+        // ===== BỘ ĐỌC THỨ HAI: THEO VỊ TRÍ TRÊN TRANG =====
+        // Không dùng câu chữ nối liền như bộ đọc chính, mà dựa vào tọa độ: cùng dòng + cùng cột.
+        // Vì vậy ngắt trang, tên công ty có số, chữ số bị tách... không làm hai bộ đọc sai giống nhau.
+        let lastPdfRead = null; // { text, rows }
+        function readByPosition(pages) {
+            const rows = [], numbers = (t, x0) => t.map(c => ({ v: c.s.replace(/\s+/g, ''), x: (c.x + c.r) / 2 - x0 })).filter(c => /^(\d{1,3}%?|\d{1,3}([.,]\d{3})+)$/.test(c.v));
+            pages.forEach(tc => {
+                const it = tc.items.filter(i => i.str.trim()).map(i => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5], r: i.transform[4] + i.width, h: Math.abs(i.transform[3]) || i.height || 8 }));
+                const lines = [];
+                it.sort((a, b) => b.y - a.y).forEach(t => { const l = lines[lines.length - 1]; if (l && Math.abs(l.y - t.y) < 2.5) l.t.push(t); else lines.push({ y: t.y, t: [t] }); });
+                const free = [], bare = []; // dòng không có mã; dòng có mã nhưng số nằm lệch sang dòng sát bên
+                lines.forEach(l => {
+                    // nối các mảnh chữ dính sát nhau (đổi phông giữa chừng, số bị tách)
+                    const t = l.t.sort((a, b) => a.x - b.x).reduce((o, c) => { const p = o[o.length - 1]; if (p && c.x - p.r < p.h * 0.18 && !(/^\d/.test(c.s) && /\p{L}$/u.test(p.s))) { p.s += c.s; p.r = c.r; } else o.push({ ...c }); return o; }, []);
+                    const at = []; // vị trí các cặp "STT, Mã" (có trang in 2 bảng cạnh nhau)
+                    for (let i = 0; i < t.length; i++) {
+                        if (/^\d{1,4}$/.test(t[i].s) && t[i + 1] && /^(?:[A-Z][A-Z0-9]{2}|E1VFVN30|FU[A-Z0-9]{5,6})$/.test(t[i + 1].s)) at.push([i, +t[i].s, t[i + 1].s, i + 2]);
+                        else { const m = t[i].s.match(/^(\d{1,4})\s+((?:[A-Z][A-Z0-9]{2}|E1VFVN30|FU[A-Z0-9]{5,6}))$/); if (m) at.push([i, +m[1], m[2], i + 1]); }
+                    }
+                    if (!at.length) free.push({ y: l.y, t });
+                    at.forEach(([i, stt, code, from], k) => {
+                        const x0 = t[i].x, row = { stt, code, cells: numbers(t.slice(from, at[k + 1]?.[0] ?? t.length), x0) };
+                        rows.push(row);
+                        if (!row.cells.length) bare.push([row, l.y, x0]);
+                    });
+                });
+                bare.forEach(([row, y, x0]) => free.filter(f => Math.abs(f.y - y) < 9).forEach(f => row.cells.push(...numbers(f.t, x0))));
+            });
+            return rows;
+        }
+        // So hai bộ đọc với nhau. Trả null nếu PDF không có dạng bảng đọc được theo vị trí.
+        function crossCheck(stocks, rows) {
+            if (!rows || rows.length < 10) return null;
+            const pos = new Map(); rows.forEach(r => { if (!pos.has(r.code)) pos.set(r.code, r); });
+            const main = new Map(stocks.map(s => [s['Mã CK'], s])), both = stocks.filter(s => pos.has(s['Mã CK']));
+            if (both.length < stocks.length * 0.5) return null;
+            const num = v => parseInt(String(v).replace(/[^\d]/g, ''), 10), diff = [], used = [];
+            const field = (f, ok, want) => {
+                const need = both.filter(s => want(s[f])); if (need.length < 5) return;
+                // tìm cột nào trên trang khớp nhiều nhất với trường này
+                const bins = {}; need.forEach(s => { const seen = new Set(); pos.get(s['Mã CK']).cells.forEach(c => { if (!ok(s[f], c.v)) return; [Math.round(c.x / 14), Math.floor(c.x / 14)].forEach(b => seen.add(b)); }); seen.forEach(b => bins[b] = (bins[b] || 0) + 1); });
+                const best = Object.entries(bins).sort((a, b) => b[1] - a[1])[0];
+                if (!best || best[1] < need.length * 0.7) { used.push([f, 0]); return; }
+                const cx = best[0] * 14 + 7;
+                need.forEach(s => {
+                    const near = pos.get(s['Mã CK']).cells.filter(c => Math.abs(c.x - cx) < 24).sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx));
+                    if (!near.some(c => ok(s[f], c.v))) diff.push([s['Mã CK'], f, s[f], near[0]?.v || 'trống']);
+                });
+                used.push([f, need.length]);
+            };
+            // file công bố tỷ lệ cho vay hay tỷ lệ ký quỹ (100 - cho vay): chọn đúng một chiều cho cả danh mục
+            const loan = v => /\d/.test(v || ''), hits = ok => both.filter(s => loan(s['Tỷ lệ cho vay']) && pos.get(s['Mã CK']).cells.some(c => ok(s['Tỷ lệ cho vay'], c.v))).length;
+            const same = (a, v) => num(a) === num(v), inv = (a, v) => num(a) === 100 - num(v);
+            field('Tỷ lệ cho vay', hits(same) >= hits(inv) ? same : inv, loan);
+            field('Giá chặn', (a, v) => num(a) === num(v), v => /^\d[\d.,]*$/.test(v || ''));
+            if (!used.some(([f, k]) => f === 'Tỷ lệ cho vay' && k)) return null; // không đối chiếu được tỷ lệ -> không kết luận
+            const lost = [...pos.keys()].filter(c => !main.has(c)), extra = stocks.map(s => s['Mã CK']).filter(c => !pos.has(c));
+            return { n: both.length, lost, extra, diff: diff.slice(0, 40), used };
+        }
+        function buildCheck(text, stocks) {
+            const n = checkNumbering(text, stocks), cross = lastPdfRead && lastPdfRead.text === text.trim() ? crossCheck(stocks, lastPdfRead.rows) : null;
+            return n || cross ? { ...(n || {}), cross } : null;
+        }
+        // Hai lớp kiểm: 2 = hai bộ đọc khớp nhau, 1 = chỉ khớp số thứ tự, 0 = chưa kiểm được
+        const checkLevel = v => v.check?.cross ? 2 : v.check?.max ? 1 : 0;
         // ===== TIỆN ÍCH V11 =====
-        const PARSER_VERSION = 11; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const PARSER_VERSION = 12; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
@@ -1477,6 +1546,10 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         function versionProblems(v) {
             const out = [];
             if (v.check?.missing?.length) out.push(`Đọc sót ${v.check.missing.length} mã so với số thứ tự trong file: ${v.check.missing.slice(0, 8).map(([k, c]) => `${c} (STT ${k})`).join(', ')}`);
+            const x = v.check?.cross;
+            if (x?.lost?.length) out.push(`Hai cách đọc không khớp, có thể sót mã: ${x.lost.slice(0, 10).join(', ')}`);
+            if (x?.extra?.length) out.push(`Hai cách đọc không khớp, mã chỉ một cách đọc thấy: ${x.extra.slice(0, 10).join(', ')}`);
+            if (x?.diff?.length) out.push(`Hai cách đọc ra số khác nhau: ${x.diff.slice(0, 8).map(([c, f, a, b]) => `${c} ${f.toLowerCase()} ${a} hay ${b}`).join('; ')}`);
             const odd = v.stocks.filter(s => !/^\d{1,3}(\.\d+)?%$/.test(s['Tỷ lệ cho vay'] || '')).map(s => s['Mã CK']);
             if (odd.length) out.push(`${odd.length} mã không có tỷ lệ cho vay hợp lệ: ${odd.slice(0, 8).join(', ')}`);
             const show = (l, f) => l.slice(0, 8).map(s => `${s['Mã CK']} (${s[f]})`).join(', ');
@@ -1502,7 +1575,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                 if (scan && !scan.ok) add('warn', b, `Lần quét gần nhất không lấy được, đang dùng bản đã lưu. <span class="mute">${esc(String(scan.error).replace(/https?:\S+/g, '').slice(0, 90))}</span>`);
                 if (age > STALE_DAYS) add('warn', b, `Bản đang lưu đã ${age} ngày tuổi (${viDate(v.confirmed || v.date)}). Nên xem trên web có bản mới chưa.`);
                 [['added', '+'], ['changed', '±'], ['removed', '−']].forEach(([k, s]) => d[k].forEach(x => (hot[x.code] = hot[x.code] || []).push([b, s, x])));
-                const st = prob.length ? ['bad', 'Cần kiểm tra'] : auto.held.some(h => h.broker === b) ? ['bad', 'Có bản chờ duyệt'] : age > STALE_DAYS ? ['warn', 'Cũ'] : v.check ? ['ok', `Đủ ${v.check.max}/${v.check.max}`] : ['ok', 'Đọc được'];
+                const st = prob.length ? ['bad', 'Cần kiểm tra'] : auto.held.some(h => h.broker === b) ? ['bad', 'Có bản chờ duyệt'] : age > STALE_DAYS ? ['warn', 'Cũ'] : checkLevel(v) === 2 ? ['ok', `Khớp ${v.check.cross.n}/${v.stocks.length}`] : checkLevel(v) ? ['ok', `Đủ số thứ tự 1–${v.check.max}`] : ['warn', 'Chưa kiểm được'];
                 const c = (n, cls, s) => `<td class="n ${n ? cls : 'mute'}">${prev ? (n ? s + n : '0') : '–'}</td>`;
                 return `<tr class="go${isOwn(b) ? ' own' : ''}" tabindex="0" data-broker="${esc(b)}"><td>${brokerHasUnseenChanges(b, data[b]) ? '<span class="dot" title="Có thay đổi chưa xem"></span>' : ''}<strong>${esc(b)}</strong></td><td>${viDate(v.confirmed || v.date)}${v.confirmed ? ` <span class="mute">(không đổi từ ${viDate(v.date)})</span>` : v.dateSource === 'upload' ? ' <span class="mute">(ước)</span>' : ''}</td><td class="n">${v.stocks.length}</td>${c(d.added.length, 'up', '+')}${c(d.changed.length, '', '')}${c(d.removed.length, 'down', '−')}<td><span class="pill ${st[0]}">${st[1]}</span></td></tr>`;
             }).join('');
@@ -1511,6 +1584,9 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             document.getElementById('noticeTitle').textContent = notes.length ? `Cần chú ý (${notes.length})` : 'Không có gì cần chú ý';
             document.getElementById('notices').innerHTML = notes.map(n => n[1]).join('');
             document.getElementById('overviewTable').innerHTML = rows ? `<table><thead><tr><th>Công ty</th><th>Ngày áp dụng</th><th class="n">Số mã</th><th class="n">Thêm</th><th class="n">Đổi</th><th class="n">Bớt</th><th>Tự kiểm tra</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="mute">Chưa có dữ liệu. Vào "Nạp file, sao lưu" để bắt đầu.</p>';
+            const bad = names.filter(b => { const v = latestOf(data[b])[0]; return v && (versionProblems(v).length || !checkLevel(v)); }), wait = [...new Set(auto.held.map(h => h.broker))].filter(b => !bad.includes(b));
+            const rd = document.getElementById('ready'); rd.hidden = !names.length; rd.className = 'alert ' + (bad.length ? 'alert-error' : wait.length ? 'alert-warn' : 'alert-success');
+            rd.textContent = (bad.length ? `Chưa nên dùng báo cáo: ${bad.join(', ')}. ${names.length - bad.length} công ty còn lại đã qua kiểm tra.` : `Cả ${names.length} công ty đã qua kiểm tra: ${names.filter(b => checkLevel(latestOf(data[b])[0]) === 2).length} khớp giữa hai cách đọc PDF, còn lại đủ số thứ tự.`) + (wait.length ? ` ${wait.join(', ')} đang có bản mới hơn chờ bạn duyệt.` : '');
             const many = Object.entries(hot).filter(([, a]) => a.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 15);
             document.getElementById('hotCard').hidden = !many.length;
             document.getElementById('hot').innerHTML = many.map(([c, a]) => `<div class="row"><button class="btn-secondary" data-code="${esc(c)}">${esc(c)}</button>${a.map(([b, s]) => `<span class="${s === '+' ? 'up' : s === '−' ? 'down' : ''}">${esc(b)}: ${s === '+' ? 'thêm' : s === '−' ? 'bớt' : 'đổi'}</span>`).join(' ')}</div>`).join('');
