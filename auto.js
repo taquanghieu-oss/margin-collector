@@ -3,11 +3,8 @@
   const KEY = 'marginImported';
   const done = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
   const mark = (id, v) => { const d = done(); d[id] = v; localStorage.setItem(KEY, JSON.stringify(d)); };
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:3000;max-width:420px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #2196F3;border-radius:6px;padding:10px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.2)';
-  bar.innerHTML = '<button id="autoUpdate">🔄 Cập nhật ngay</button> <span id="autoWhen"></span><div id="autoMsg" style="font-weight:600;margin:6px 0"></div><div id="autoReport"></div><a href="#" id="autoForget" style="font-size:11px;color:#666">Xóa mã truy cập trên máy này</a>';
-  document.body.appendChild(bar);
+  const bar = document.getElementById('autoBar');
+  bar.innerHTML = '<span id="autoMsg" role="status"></span><span id="autoWhen"></span><button id="autoUpdate">Cập nhật ngay</button><a href="#" id="autoForget">Xóa mã truy cập</a>';
   let busy = false, items = [];
 
   async function importItem(item, force) {
@@ -18,7 +15,8 @@
       window.alert = m => msgs.push(m);
     }
     try {
-      const res = await fetch('files/' + item.id);
+      const res = await fetch('files/' + encodeURIComponent(item.id));
+      if (!res.ok) return { held: 'Không tải được file (' + res.status + ')' };
       document.getElementById('brokerSelect').value = item.broker;
       lastPdfFilenameDate = null;
       const box = document.getElementById('markdownInput');
@@ -31,7 +29,7 @@
       const versions = sortedVersions(getData()[item.broker] || []);
       const prev = versions[versions.length - 1];
       if (prev) {
-        if (JSON.stringify(prev.stocks) === JSON.stringify(stocks)) return { same: true };
+        if (JSON.stringify(prev.stocks) === JSON.stringify(stocks)) { confirmDate(item.broker, stocks, extractDocDate(box.value) || lastPdfFilenameDate); return { same: true }; }
         if (force) {
           const codes = a => a.map(x => x['Mã CK']);
           const now = new Set(codes(stocks)), old = new Set(codes(prev.stocks));
@@ -45,7 +43,43 @@
       return { saved: stocks.length };
     } finally { window.confirm = oc; window.alert = oa; box_clear(); }
   }
-  function box_clear() { document.getElementById('markdownInput').value = ''; document.getElementById('brokerSelect').value = ''; }
+  // File mới nhưng nội dung không đổi: giữ bản cũ, ghi nhận vẫn còn hiệu lực tới ngày mới
+  function confirmDate(broker, stocks, date) {
+    const data = getData(), v = latestOf(data[broker])[0];
+    if (!v || !date || date <= (v.confirmed || v.date) || JSON.stringify(v.stocks) !== JSON.stringify(stocks)) return;
+    v.confirmed = date; saveData(data);
+  }
+  // Bản đang bị giữ nhưng người dùng đã tự nạp tay rồi thì không nhắc nữa
+  function alreadySaved(item) {
+    const v = latestOf(getData()[item.broker])[0], d = item.name.match(/(20\d\d)[.\-_]?(\d\d)[.\-_]?(\d\d)(?!\d)/)?.slice(1).join('-') || extractDateFromFilename(item.name);
+    return !!(v && d && (v.confirmed || v.date) >= d);
+  }
+  // Parser vừa được sửa: đọc lại file đã nạp, chỉ thay bản cùng ngày nếu kết quả khác
+  async function reread(item) {
+    const res = await fetch('files/' + encodeURIComponent(item.id));
+    if (!res.ok) return false;
+    const box = document.getElementById('markdownInput');
+    try {
+      lastPdfFilenameDate = null;
+      if (item.kind === 'pdf') await handlePdfSelect({ target: { files: [new File([await res.blob()], item.name, { type: 'application/pdf' })], value: '' } });
+      else box.value = await res.text();
+      const text = box.value, stocks = extractSmartColumns(text, item.broker), date = extractDocDate(text) || lastPdfFilenameDate;
+      const data = getData(), v = (data[item.broker] || []).find(x => x.date === date);
+      if (!v) confirmDate(item.broker, stocks, date);
+      if (!v || stocks.length < v.stocks.length) return true;
+      const changed = JSON.stringify(v.stocks) !== JSON.stringify(stocks);
+      v.stocks = stocks; v.check = checkNumbering(text, stocks);
+      saveData(data);
+      if (changed && latestOf(data[item.broker])[0] === v) recordHistory(item.broker, v);
+      else if (changed) { // bản cũ hơn: sửa số trong lịch sử, giữ nguyên thứ tự
+        const h = getHistory(), m = new Map(stocks.map(s => [s['Mã CK'], s]));
+        Object.entries(h).forEach(([c, a]) => a.forEach(e => { const s = m.get(c); if (s && e.b === item.broker && e.d === v.date && !e.rm) { e.l = s['Tỷ lệ cho vay'] || ''; e.p = s['Giá chặn'] || ''; } }));
+        saveHistory(h);
+      }
+      return true;
+    } finally { lastPdfFilenameDate = null; box_clear(); }
+  }
+  function box_clear() { document.getElementById('markdownInput').value = ''; document.getElementById('brokerSelect').value = ''; document.getElementById('pdfConvertStatus').textContent = ''; document.getElementById('uploadStatus').textContent = ''; }
 
   async function refresh() {
     if (busy) return;
@@ -53,21 +87,20 @@
     try {
       const s = await (await fetch('state.json?t=' + Date.now(), { cache: 'no-store' })).json();
       for (const item of s.items) {
-        if (done()[item.id]) continue;
+        const old = done()[item.id];
+        if (old && !old.held && old.pv !== PARSER_VERSION && await reread(item).catch(() => false)) mark(item.id, { ...old, pv: PARSER_VERSION });
+        if (old) continue;
         let r;
         try { r = await importItem(item); } catch (e) { r = { held: e.message }; }
-        mark(item.id, { ...r, broker: item.broker, name: item.name });
+        mark(item.id, { ...r, broker: item.broker, name: item.name, pv: PARSER_VERSION });
       }
       const d = done();
-      const rows = Object.entries(s.last?.brokers || {}).map(([b, x]) => {
-        if (!x.ok) return `<div style="color:#c62828">❌ ${esc(b)}: ${esc(x.error)}</div>`;
-        const [id, held] = Object.entries(d).find(([, v]) => v.broker === b && v.name === x.name && v.held) || [];
-        const notes = (x.notes || []).map(n => `<div style="color:#e65100">⚠️ ${esc(n)}</div>`).join('');
-        return (held ? `<div style="color:#c62828">⛔ ${esc(b)} chưa lưu: ${esc(held.held)} (${esc(x.name)}) <button data-force="${esc(id)}">Xem và lưu bản này</button></div>` : `<div style="color:#2e7d32">✅ ${esc(b)}: ${esc(x.name)}${x.isNew ? ' (mới)' : ''}</div>`) + notes;
-      }).join('');
       items = s.items;
-      document.getElementById('autoWhen').textContent = s.last ? 'Quét lúc ' + new Date(s.last.at).toLocaleString('vi-VN') : 'Chưa quét lần nào';
-      document.getElementById('autoReport').innerHTML = (s.last?.error ? `<div style="color:#c62828">❌ ${esc(s.last.error)}</div>` : '') + rows;
+      // Bản mới nhất của mỗi công ty đang bị giữ lại, kể cả khi lần quét gần nhất bị lỗi
+      const newest = Object.fromEntries(items.map(i => [i.broker, i]));
+      window.autoState = { scan: s.last?.brokers || {}, held: Object.values(newest).filter(i => d[i.id]?.held && !alreadySaved(i)).map(i => ({ id: i.id, broker: i.broker, name: i.name, reason: d[i.id].held })) };
+      document.getElementById('autoWhen').textContent = s.last ? 'Quét lúc ' + new Date(s.last.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : 'Chưa quét lần nào';
+      loadCatalog();
     } catch { document.getElementById('autoWhen').textContent = '❌ Không đọc được dữ liệu thu thập'; }
     finally { busy = false; }
   }
@@ -112,13 +145,13 @@
   button.onclick = update;
   document.getElementById('autoForget').onclick = e => { e.preventDefault(); localStorage.removeItem(TOKEN); say('Đã xóa mã truy cập.'); };
   // Người dùng tự duyệt bản đang bị giữ lại
-  document.getElementById('autoReport').onclick = async e => {
-    const item = items.find(i => i.id === e.target.dataset?.force);
+  document.getElementById('notices').onclick = async e => {
+    const item = items.find(i => i.id === e.target.dataset.force);
     if (!item || busy) return;
     busy = true;
     try {
       const r = await importItem(item, true);
-      if (r.saved || r.same) { mark(item.id, { ...r, broker: item.broker, name: item.name }); say(`✅ Đã lưu ${item.broker}${r.saved ? ': ' + r.saved + ' mã' : ''}`); }
+      if (r.saved || r.same) { mark(item.id, { ...r, broker: item.broker, name: item.name, pv: PARSER_VERSION }); say(`✅ Đã lưu ${item.broker}${r.saved ? ': ' + r.saved + ' mã' : ''}`); }
       else if (!r.cancelled) say('❌ Chưa lưu được: ' + (r.held || ''));
     } catch (err) { say('❌ ' + err.message); }
     finally { busy = false; }

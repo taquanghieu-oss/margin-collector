@@ -1,333 +1,115 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Margin Lending Tracker</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
-            color: #333;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 1rem;
-        }
-
-        header {
-            background: white;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-            border-radius: 8px;
-        }
-
-        header h1 {
-            font-size: 24px;
-            margin-bottom: 0.5rem;
-            color: #1565c0;
-        }
-
-        .tabs {
-            display: flex;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid #ddd;
-            background: white;
-            padding: 0 1rem;
-            border-radius: 8px 8px 0 0;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            padding: 12px 16px;
-            background: none;
-            border: none;
-            border-bottom: 3px solid transparent;
-            cursor: pointer;
-            font-size: 14px;
-            color: #666;
-            transition: all 0.3s;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-
-        .tab-btn.active {
-            color: #2196F3;
-            border-bottom-color: #2196F3;
-        }
-
-        .content {
-            display: none;
-        }
-
-        .content.active {
-            display: block;
-        }
-
-        .card {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        button {
-            background: #2196F3;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background 0.3s;
-            margin-right: 5px;
-            margin-bottom: 10px;
-        }
-
-        button:hover {
-            background: #1976D2;
-        }
-
-        .btn-secondary {
-            background: #999;
-        }
-
-        .btn-secondary:hover {
-            background: #777;
-        }
-
-        .btn-danger {
-            background: #f44336;
-        }
-
-        .btn-danger:hover {
-            background: #d32f2f;
-        }
-
-        textarea, input[type="text"], select {
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-            margin-bottom: 10px;
-            font-family: inherit;
-            width: 100%;
-            max-width: 600px;
-        }
-
-        textarea {
-            min-height: 200px;
-            resize: vertical;
-        }
-
-        .alert {
-            padding: 12px;
-            border-radius: 4px;
-            margin-bottom: 1rem;
-            font-size: 14px;
-        }
-
-        .alert-success {
-            background: #e8f5e9;
-            color: #2e7d32;
-            border-left: 4px solid #4caf50;
-        }
-
-        .alert-error {
-            background: #ffebee;
-            color: #c62828;
-            border-left: 4px solid #f44336;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-            font-size: 13px;
-        }
-
-        table thead {
-            background: #e3f2fd;
-        }
-
-        table th,
-        table td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-
-        table th {
-            font-weight: 600;
-            color: #1565c0;
-        }
-
-        table tbody tr:hover {
-            background: #f9f9f9;
-        }
-
-        .tag-added {
-            color: #4caf50;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-
-        .tag-removed {
-            color: #f44336;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-
-        .tag-changed {
-            color: #ff9800;
-            font-weight: 600;
-            margin-left: 8px;
-        }
-
-        .catalog-info {
-            background: #e3f2fd;
-            padding: 12px;
-            border-radius: 4px;
-            margin-bottom: 1rem;
-            border-left: 4px solid #2196F3;
-        }
-
-        h2 {
-            font-size: 18px;
-            color: #1565c0;
-            margin-bottom: 1rem;
-        }
-
-        h3 {
-            font-size: 16px;
-            color: #2196F3;
-            margin-top: 1.5rem;
-            margin-bottom: 1rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margin Lending Tracker</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#16203a;--mute:#5c6680;--line:#dfe4ee;--blue:#1240a8;--soft:#e9effc;--up:#14723b;--down:#b3261e;--warn:#8a5300;--warnbg:#fff4dc;--downbg:#fdecea;--upbg:#e6f4ea}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font:14px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.container{max-width:1320px;margin:0 auto;padding:0 20px 48px}
+.top{background:var(--blue);color:#fff}
+.top>div{max-width:1320px;margin:0 auto;padding:14px 20px 0}
+.brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-size:21px;font-weight:700}
+#autoBar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}
+#autoBar a{color:#cfdcff}
+#autoBar button{background:#fff;color:var(--blue);font-weight:600}
+#autoMsg:empty{display:none}
+.tabs{display:flex;gap:2px;margin-top:12px;overflow-x:auto}
+.tab-btn{background:none;color:#d5e0ff;padding:10px 16px;border-radius:6px 6px 0 0;white-space:nowrap;font-weight:500}
+.tab-btn:hover{background:rgba(255,255,255,.12)}
+.tab-btn.active{background:var(--bg);color:var(--blue);font-weight:700}
+.content{display:none;padding-top:20px}.content.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+h2{font-size:17px;margin-bottom:10px}h3{font-size:14px;margin:14px 0 8px}
+p.hint{color:var(--mute);font-size:13px;margin-bottom:10px}
+button{font:inherit;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid #7fa2f5;outline-offset:1px}
+.btn-secondary{background:#e6eaf3;color:var(--ink)}.btn-danger{background:var(--downbg);color:var(--down)}
+textarea,input[type=text],input[type=search]{font:inherit;width:100%;max-width:620px;padding:9px 11px;border:1px solid #c3cbdc;border-radius:6px;background:#fff;color:inherit}
+textarea{min-height:170px;resize:vertical;margin-bottom:10px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.alert{padding:10px 12px;border-radius:6px;margin-bottom:10px}
+.alert-success{background:var(--upbg);color:var(--up)}.alert-error{background:var(--downbg);color:var(--down)}.alert-warn{background:var(--warnbg);color:var(--warn)}
+.toast{position:fixed;top:16px;right:16px;z-index:2000;max-width:380px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{background:var(--soft);color:var(--blue);font-weight:600;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;white-space:nowrap}
+tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8}tr.gone td{color:var(--mute)}
+.tall{max-height:70vh;overflow:auto}.tall thead th{position:sticky;top:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:var(--upbg);color:var(--up)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--downbg);color:var(--down)}
+.up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}.mute{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips button{background:#fff;color:var(--ink);border:1px solid #c3cbdc;padding:5px 12px}
+.chips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e08a00;margin-right:6px}
+#notices li{list-style:none;padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#notices li:first-child{border:0}#notices li>span:nth-child(2){flex:1;min-width:220px;overflow-wrap:anywhere}
+.bar{display:inline-block;height:10px;background:var(--blue);border-radius:2px;margin-left:8px;vertical-align:middle}
+#drop{border:2px dashed #aab8da;border-radius:8px;padding:20px;text-align:center;margin-bottom:12px;background:#f8faff}#drop.over{background:var(--soft);border-color:var(--blue)}
+#debugOutput{margin-top:12px;padding:10px;background:#f5f6f9;border-radius:6px;font:11px/1.5 monospace;max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+@media(max-width:600px){.container,.top>div{padding-left:14px;padding-right:14px}.card{padding:12px}th,td{padding:7px 6px}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>📊 Margin Lending Tracker</h1>
-            <p>Smart Parser + Live Catalog - Thông minh xác định cột & ghi chú thay đổi</p>
-        </header>
-
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('upload', this)">📤 Upload</button>
-            <button class="tab-btn" onclick="switchTab('catalog', this)">📋 Danh mục hiện tại</button>
-            <button class="tab-btn" onclick="switchTab('search', this)">🔍 Tìm mã</button>
-            <button class="tab-btn" onclick="switchTab('export', this)">📊 Xuất Excel</button>
-        </div>
-
-        <!-- UPLOAD TAB -->
-        <div id="upload" class="content active">
-            <div class="card">
-                <h2>📤 Upload Danh mục từ bất kỳ Broker</h2>
-                
-                <div style="margin-bottom: 1.5rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Tên công ty chứng khoán:</label>
-                    <input type="text" id="brokerSelect" list="brokerSuggestions" placeholder="Gõ tên broker (vd: SSI, VPBankS, Yuanta, Mirae Asset...)" style="max-width: 400px;">
-                    <datalist id="brokerSuggestions">
-                        <option value="SSI">
-                        <option value="VPBankS">
-                        <option value="Yuanta">
-                        <option value="Mirae Asset">
-                        <option value="KIS">
-                        <option value="MBS">
-                        <option value="VNDIRECT">
-                        <option value="TCBS">
-                        <option value="FPTS">
-                        <option value="Kafi">
-                        <option value="ACBS">
-                        <option value="VBSE">
-                        <option value="Vietcap">
-                        <option value="HSC">
-                        <option value="VPS">
-                        <option value="KBSV">
-                    </datalist>
-                    <p style="color: #999; font-size: 12px; margin-top: 4px;">Gõ tên gì sẽ lưu & hiển thị đúng tên đó. Gợi ý chỉ để chọn nhanh.</p>
-                </div>
-
-                <h3>Dán Markdown/Table từ PDF hoặc Excel:</h3>
-                <div style="margin-bottom: 0.75rem;">
-                    <input type="file" id="pdfFileInput" accept="application/pdf" onchange="handlePdfSelect(event)" style="display:none;">
-                    <button class="btn-secondary" onclick="document.getElementById('pdfFileInput').click()">📄 Chọn file PDF (tự động chuyển thành markdown)</button>
-                    <span id="pdfConvertStatus" style="margin-left: 10px; font-size: 13px; color: #666;"></span>
-                </div>
-                <textarea id="markdownInput" placeholder="Dán nội dung ở đây (copy từ PDF, Excel, hoặc bất kỳ format nào) — hoặc chọn file PDF ở trên để tự động điền"></textarea>
-                <div>
-                    <button onclick="parseMarkdown()">✅ Parse & Lưu</button>
-                    <button class="btn-secondary" onclick="debugParse()">🐛 Debug</button>
-                </div>
-
-                <div id="uploadStatus" style="margin-top: 1rem;"></div>
-                <div id="debugOutput" style="margin-top: 1.5rem; padding: 1rem; background: #f5f5f5; border-radius: 4px; display: none; font-family: monospace; font-size: 11px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; border-left: 4px solid #ff9800;"></div>
-            </div>
-
-            <div class="card">
-                <h2>💾 Quản lý dữ liệu</h2>
-                <p style="color: #666; margin-bottom: 1rem; font-size: 14px;">Vì mở file trực tiếp không lưu được tự động, hãy <strong>Export</strong> ra file JSON để cất giữ. Lần sau mở tool, <strong>Import</strong> lại file đó.</p>
-                <div>
-                    <button onclick="exportData()">📥 Export JSON</button>
-                    <button onclick="document.getElementById('importFile').click()">📤 Import JSON</button>
-                    <button class="btn-danger" onclick="clearAllData()">🗑️ Xóa hết dữ liệu</button>
-                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
-                </div>
-                <div id="dataStatus" style="margin-top: 1rem;"></div>
-            </div>
-        </div>
-
-        <!-- CATALOG TAB -->
-        <div id="catalog" class="content">
-            <div class="card">
-                <h2>📋 Danh mục hiện tại</h2>
-                <div id="catalogSelector" style="margin-bottom: 1.5rem;"></div>
-                <div id="catalogContent"></div>
-            </div>
-        </div>
-
-        <!-- SEARCH TAB -->
-        <div id="search" class="content">
-            <div class="card">
-                <h2>🔍 Tìm mã CK</h2>
-                <input type="text" id="searchInput" placeholder="Nhập mã CK (vd: AAA, ACB, ADS...)" onkeyup="searchStock()">
-                <div id="searchResults" style="margin-top: 1rem;"></div>
-            </div>
-        </div>
-
-        <!-- EXPORT TAB -->
-        <div id="export" class="content">
-            <div class="card">
-                <h2>📊 Xuất Excel theo danh sách mã</h2>
-                <p style="color: #666; margin-bottom: 1rem; font-size: 14px;">
-                    Nhập danh sách mã CK — mỗi mã 1 dòng (copy từ Excel) hoặc cách nhau bằng dấu phẩy/khoảng trắng.
-                    Với mỗi mã, tool sẽ liệt kê dữ liệu <strong>mới nhất</strong> đã lưu của từng công ty chứng khoán.
-                </p>
-                <textarea id="exportCodesInput" placeholder="ACB
-ACC
-AIP
-..."></textarea>
-                <div>
-                    <button onclick="exportToExcel()">📊 Xuất Excel</button>
-                </div>
-                <div id="exportStatus" style="margin-top: 1rem;"></div>
-            </div>
-        </div>
+<div class="top"><div>
+  <div class="brand"><h1>Margin Lending Tracker</h1><div id="autoBar"></div></div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Tổng quan</button>
+    <button class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">Danh mục</button>
+    <button class="tab-btn" data-tab="search" onclick="switchTab('search')">Tìm và so sánh mã</button>
+    <button class="tab-btn" data-tab="export" onclick="switchTab('export')">Xuất Excel</button>
+    <button class="tab-btn" data-tab="upload" onclick="switchTab('upload')">Nạp file, sao lưu</button>
+  </div>
+</div></div>
+<div class="container">
+  <div id="overview" class="content active">
+    <div class="card"><h2 id="noticeTitle">Cần chú ý</h2><ul id="notices"></ul></div>
+    <div class="card"><h2>Danh mục đang lưu</h2><p class="hint">Bấm vào một công ty để xem chi tiết. Số thay đổi là so với bản liền trước.</p><div class="scroll" id="overviewTable"></div></div>
+    <div class="card" id="hotCard" hidden><h2>Mã được nhiều công ty cùng thay đổi</h2><div id="hot"></div></div>
+  </div>
+  <div id="catalog" class="content"><div class="card">
+    <div class="chips" id="catalogSelector"></div><div id="catalogContent"></div>
+  </div></div>
+  <div id="search" class="content"><div class="card">
+    <h2>Tìm và so sánh mã</h2>
+    <p class="hint">Gõ một mã để xem mọi công ty và lịch sử. Gõ nhiều mã (cách nhau bằng dấu phẩy hoặc khoảng trắng) để ra bảng so sánh.</p>
+    <input type="search" id="searchInput" placeholder="VD: BAF hoặc BAF, GEX, HPG" oninput="searchStock()" autocomplete="off">
+    <div class="chips" id="searchSuggest" style="margin-top:10px"></div><div id="searchResults"></div>
+  </div></div>
+  <div id="export" class="content"><div class="card">
+    <h2>Xuất Excel theo danh sách mã</h2>
+    <p class="hint">Mỗi mã một dòng (copy từ Excel) hoặc cách nhau bằng dấu phẩy, khoảng trắng. Tool lấy dữ liệu mới nhất của từng công ty.</p>
+    <textarea id="exportCodesInput" placeholder="ACB&#10;ACC&#10;AIP"></textarea>
+    <button onclick="exportToExcel()">Xuất Excel</button><div id="exportStatus" style="margin-top:12px"></div>
+  </div></div>
+  <div id="upload" class="content">
+    <div class="card">
+      <h2>Nạp danh mục</h2>
+      <div id="drop"><p style="margin-bottom:8px">Kéo thả file PDF vào đây, hoặc</p>
+        <input type="file" id="pdfFileInput" accept="application/pdf" onchange="handlePdfSelect(event)" style="display:none">
+        <button onclick="document.getElementById('pdfFileInput').click()">Chọn file PDF</button>
+        <div id="pdfConvertStatus" style="margin-top:8px;font-size:13px"></div></div>
+      <h3>Công ty chứng khoán</h3>
+      <input type="text" id="brokerSelect" list="brokerSuggestions" placeholder="Để trống nếu nạp PDF, tool sẽ thử tự nhận ra">
+      <datalist id="brokerSuggestions"><option value="SSI"><option value="VPBankS"><option value="Yuanta"><option value="Mirae Asset"><option value="KIS"><option value="MBS"><option value="VNDIRECT"><option value="TCBS"><option value="FPTS"><option value="Kafi"><option value="ACBS"><option value="VBSE"><option value="Vietcap"><option value="HSC"><option value="VPS"><option value="DNSE"></datalist>
+      <h3>Nội dung (tự điền khi chọn PDF, hoặc dán từ Excel, web)</h3>
+      <textarea id="markdownInput"></textarea>
+      <div class="row"><button onclick="parseMarkdown()">Đọc và lưu</button><button class="btn-secondary" onclick="debugParse()">Kiểm tra lỗi đọc</button></div>
+      <div id="uploadStatus"></div><div id="debugOutput" style="display:none"></div>
     </div>
-
+    <div class="card"><h2>Sao lưu</h2>
+      <p class="hint">Dữ liệu nằm trong trình duyệt này. Nên Export JSON định kỳ; đổi máy thì Import lại.</p>
+      <div class="row"><button onclick="exportData()">Export JSON</button><button class="btn-secondary" onclick="document.getElementById('importFile').click()">Import JSON</button><button class="btn-danger" onclick="clearAllData()">Xóa hết dữ liệu</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"></div>
+      <div id="dataStatus"></div></div>
+  </div>
+</div>
     <!-- PDF.js nhúng trực tiếp (không tải từ CDN) để đọc file PDF ngay trong trình duyệt,
          phù hợp máy công ty bị chặn mạng. Không lưu trữ file PDF ở đâu — chỉ xử lý tạm trong
          bộ nhớ để trích văn bản, sau đó bỏ đi. -->
@@ -450,18 +232,16 @@ AIP
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
-                let fullText = '';
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i);
-                    const textContent = await page.getTextContent();
-                    const pageText = textContent.items.map(item => item.str).join(' ');
-                    fullText += pageText + '\n\n';
-                }
+                const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1).then(p => p.getTextContent())));
+                const fullText = pages.map(tc => tc.items.map(item => item.str).join(' ') + '\n\n').join('');
 
                 const markdown = enhanceMarkdownFromPdf(fullText);
                 document.getElementById('markdownInput').value = markdown;
                 lastPdfFilenameDate = extractDateFromFilename(file.name);
-                statusEl.textContent = `✅ Đã chuyển "${file.name}" (${pdf.numPages} trang) — kiểm tra rồi bấm Parse & Lưu`;
+                const box = document.getElementById('brokerSelect');
+                const guess = guessBrokerFromFile(file.name, markdown);
+                if (!box.value.trim() && guess) box.value = guess;
+                statusEl.textContent = `✅ Đã chuyển "${file.name}" (${pdf.numPages} trang) — ${box.value ? 'công ty: ' + box.value + ', kiểm tra rồi bấm Đọc và lưu' : 'hãy chọn công ty rồi bấm Đọc và lưu'}`;
                 statusEl.style.color = '#2e7d32';
 
                 // Không giữ lại file PDF trong bộ nhớ sau khi đã trích xong text
@@ -512,8 +292,8 @@ AIP
             try {
                 localStorage.setItem('marginLendingData', JSON.stringify(data));
             } catch (e) {
-                // Fallback for file:// protocol
                 localStorageFallback = data;
+                if (e.name === 'QuotaExceededError') showAlert('❌ Bộ nhớ trình duyệt đầy, dữ liệu vừa rồi CHƯA được lưu. Hãy Export JSON rồi xóa bớt.', 'error');
             }
         }
 
@@ -716,6 +496,12 @@ AIP
             return null;
         }
 
+        // Nhận công ty từ tên file trước, rồi tới nội dung. Không chắc thì để trống.
+        function guessBrokerFromFile(name, text) {
+            const byName = [[/ysvn|yuanta/i, 'Yuanta'], [/danhmucgdkqcapnhatwebsite|mirae|masvn/i, 'Mirae Asset'], [/danh-muc-dvtc|mbs/i, 'MBS'], [/kafi/i, 'Kafi'], [/dnse/i, 'DNSE'], [/fpts|danh-muc-ky-quy-\d{8}/i, 'FPTS'], [/final-room|acbs/i, 'ACBS'], [/vietcap|danh muc margin \d/i, 'Vietcap'], [/vpbank/i, 'VPBankS'], [/^ky-quy-ap-dung|vndirect/i, 'VNDIRECT'], [/vbse/i, 'VBSE'], [/kis/i, 'KIS']];
+            return byName.find(([re]) => re.test(name))?.[1] || guessBrokerFromMarkdown(text);
+        }
+
         function parseMarkdown() {
             const broker = document.getElementById('brokerSelect').value.trim();
             const markdown = document.getElementById('markdownInput').value.trim();
@@ -805,6 +591,7 @@ AIP
                     dateSource: docDate ? (contentDate ? 'file' : 'filename') : 'upload',
                     fileMonth: isVBSE ? extractVBSEMonth(markdown) : null,
                     source: 'Markdown',
+                    check: checkNumbering(markdown, stocks),
                     stocks: stocks
                 };
 
@@ -821,11 +608,11 @@ AIP
                     if (sameContent) {
                         data[broker][dupIdx] = newVersion;
                     } else {
-                        let candidate = new Date(newVersion.date + 'T00:00:00');
+                        let candidate = new Date(newVersion.date.slice(0, 10) + 'T00:00:00Z');
                         let usedDates = new Set(data[broker].map(v => v.date));
                         let guard = 0;
                         while (usedDates.has(candidate.toISOString().split('T')[0]) && guard < 60) {
-                            candidate.setDate(candidate.getDate() + 1);
+                            candidate.setUTCDate(candidate.getUTCDate() + 1);
                             guard++;
                         }
                         newVersion.date = candidate.toISOString().split('T')[0];
@@ -843,7 +630,7 @@ AIP
                 data[broker] = sortedVersions(data[broker]).slice(-2);
 
                 saveData(data);
-                recordHistory(broker, newVersion);
+                if (data[broker].includes(newVersion)) recordHistory(broker, newVersion); // file quá cũ thì không ghi lịch sử
                 lastPdfFilenameDate = null; // đã dùng xong (nếu có), tránh lẫn sang lần upload khác
 
                 const dateNote = contentDate
@@ -851,7 +638,7 @@ AIP
                     : realDate
                         ? `ngày ${realDate} (đọc từ tên file PDF)`
                         : `ngày ${newVersion.date} (ngày upload - không tìm thấy ngày trong file hoặc tên file)`;
-                status.innerHTML = `<div class="alert alert-success">✅ Đã lưu! ${stocks.length} mã từ ${broker} - ${dateNote}</div>`;
+                status.innerHTML = `<div class="alert alert-success">Đã lưu ${stocks.length} mã của ${esc(broker)}, ${dateNote}</div>` + versionProblems(newVersion).map(p => `<div class="alert alert-error">${esc(p)}</div>`).join('');
                 document.getElementById('markdownInput').value = '';
                 loadCatalog();
                 
@@ -1053,14 +840,14 @@ AIP
             // Giá chặn cũng có thể bị chèn khoảng trắng ngay sát dấu phẩy phân cách nghìn (vd
             // "50 ,000" thay vì "50,000") — nếu pattern không chấp nhận, nó chỉ bắt được "50" rồi
             // dừng, làm giá bị cắt cụt sai hoàn toàn (bug đã gặp: VHM báo giảm giá 35.000->50).
-            const pat = /(\d{1,3})\s+([A-Z][A-Z0-9]{1,9})\s+(?:HO|HA|UP)\s+(.+?)\s+((?:\d\s?){1,3})%\s+(\d{1,3}(?:\s*[.,]\s*\d{3}|\s\d{3})*|\d+)/g;
+            const pat = /(\d{1,3})\s+([A-Z][A-Z0-9]{1,9})\s+(?:HO|HA|UP)\s+(.+?)\s+((?:\d\s?){1,3})%\s+(\d(?:\s?\d){0,2}(?:\s*[.,]\s*\d{3})+|\d{1,3}(?:\s\d{3})*|\d+)/g;
             let m;
             while ((m = pat.exec(t)) !== null) {
                 const code = m[2].toUpperCase();
                 if (seen.has(code)) continue;
                 seen.add(code);
                 const loan = m[4].replace(/\s/g, '') + '%';
-                stocks.push(makeStock(code, loan, normalizePrice(m[5]), '', ''));
+                stocks.push(makeStock(code, loan, normalizePrice(/[.,]/.test(m[5]) ? m[5].replace(/\s/g, '') : m[5]), '', ''));
             }
             return stocks;
         }
@@ -1112,7 +899,7 @@ AIP
         function parseDNSE(text) {
             const t = cleanForParse(text);
             const stocks = [], seen = new Set();
-            const pat = /(\d{1,3})\s+([A-Z][A-Z0-9]{1,9})\s+(?:HOSE|HSX|HNX|UPCOM)\s+(.+?)\s+(\d{1,3})\s+([\d,]+)(?:\s|$)/g;
+            const pat = /(\d{1,3})\s+([A-Z][A-Z0-9]{1,9})\s+(?:HOSE|HSX|HNX|UPCOM)\s+(.+?)\s+(\d{1,3})\s+(\d{1,3}(?:,\d{3})+|0)(?:\s|$)/g;
             let m;
             while ((m = pat.exec(t)) !== null) {
                 const code = m[2].toUpperCase();
@@ -1197,7 +984,7 @@ AIP
             t = cleanForParse(t);
             const stocks = [], seen = new Set();
             // Kafi: STT Mã Sàn(HOSE/HNX) TênCty Tỷ lệ% (đã là tỷ lệ cho vay, không cần đảo)
-            const pat = /(\d{1,3})\s+([A-Z][A-Z0-9]{1,9})\s+(HOSE|HNX|UPCOM)\s+(.+?)\s+(\d{1,3})%(?=\s+\d{1,3}\s+[A-Z]|\s*$)/g;
+            const pat = /(\d{1,3})\s+([A-Z][A-Z0-9]{1,9})\s+(HOSE|HNX|UPCOM)\s+(.+?)\s+(\d{1,3})%(?=\s+\d{1,3}\s+[A-Z]|\s+\d{1,2}\.\s|\s*$)/g;
             let m;
             while ((m = pat.exec(t)) !== null) {
                 const code = m[2].toUpperCase();
@@ -1434,26 +1221,6 @@ AIP
             return false;
         }
 
-        function loadCatalog() {
-            const data = getData();
-            const brokers = Object.keys(data);
-            
-            let html = '<label style="font-weight: 600; margin-bottom: 1rem; display: block;">Chọn công ty xem danh mục:</label>';
-            html += '<div style="display: flex; flex-wrap: wrap; gap: 10px;">';
-            
-            brokers.forEach(broker => {
-                const hasUnseen = brokerHasUnseenChanges(broker, data[broker]);
-                const badge = hasUnseen ? '<span title="Có thay đổi mới chưa xem" style="margin-right:4px;">⚠️</span>' : '';
-                html += `<span style="display:inline-flex;gap:4px;align-items:center;">
-                    <button onclick="showCatalog('${broker}')" style="margin: 0; background: #f5f5f5; color: #333; border: 1px solid #ddd;">${badge}${broker} (${data[broker].length} versions)</button>
-                    <button onclick="deleteBroker('${broker}')" title="Xóa dữ liệu ${broker}" style="margin:0;padding:4px 8px;background:#fff0f0;color:#c00;border:1px solid #f5c6c6;font-size:12px;">🗑️</button>
-                </span>`;
-            });
-            
-            html += '</div>';
-            document.getElementById('catalogSelector').innerHTML = html || '<p style="color: #999;">Chưa có dữ liệu. Upload file để bắt đầu.</p>';
-        }
-
         // Trích số đầu tiên trong chuỗi (bỏ %, dấu phẩy nghìn) để so sánh tăng/giảm.
         // Trả về null nếu không tìm thấy số (vd giá trị rỗng, "-", hoặc "giá / TL%" phức tạp
         // của TCBS — trường hợp này bỏ qua mũi tên, không cố đoán).
@@ -1473,180 +1240,6 @@ AIP
                 : ' <span style="color:#c62828;font-weight:700;">▼</span>';
         }
 
-        function showCatalog(brokerName) {
-            const data = getData();
-            const broker = data[brokerName];
-            if (!broker || broker.length === 0) return;
-
-            const sorted = sortedVersions(broker);
-            const latest = sorted[sorted.length - 1];
-            const prev = sorted.length > 1 ? sorted[sorted.length - 2] : null;
-
-            // Đánh dấu đã xem bản mới nhất -> icon ⚠️ cạnh tên broker sẽ tự ẩn sau khi mở xem
-            markBrokerViewed(brokerName, latest.date);
-            loadCatalog(); // vẽ lại danh sách nút để cập nhật icon ngay lập tức
-
-            let html = `<div class="catalog-info">
-                <strong>📦 ${brokerName}</strong> - Danh mục hiện tại: <strong>${latest.date}</strong> (${latest.stocks.length} mã)${latest.dateSource === 'upload' ? ' <span style="color:#999;">(ngày upload)</span>' : latest.dateSource === 'filename' ? ' <span style="color:#999;">(ngày từ tên file)</span>' : ''}
-                ${prev ? `<br>So sánh với version liền kề trước: <strong>${prev.date}</strong> (${prev.stocks.length} mã)` : '<br><span style="color:#999;">Chưa có version trước để so sánh</span>'}
-            </div>`;
-
-            const prevMap = prev ? new Map(prev.stocks.map(s => [s['Mã CK'], s])) : new Map();
-            const latestMap = new Map(latest.stocks.map(s => [s['Mã CK'], s]));
-
-            // Kiểm tra broker có cột TSBĐ / Quyền CK không
-            const hasTSBD  = latest.stocks.some(s => s['Tỷ lệ TSBĐ']);
-            const hasQuyen = latest.stocks.some(s => s['Quyền CK']);
-
-            html += `<table><thead><tr>
-                <th>Mã CK</th><th>Tỷ lệ cho vay</th><th>Giá chặn</th>
-                ${hasTSBD  ? '<th>Tỷ lệ TSBĐ</th>' : ''}
-                ${hasQuyen ? '<th>Quyền CK</th>' : ''}
-                <th>Thay đổi</th>
-            </tr></thead><tbody>`;
-
-            // Helper: render 1 dòng
-            function renderRow(code, stock, changeCell, opacity) {
-                const loan  = stock['Tỷ lệ cho vay'] || '';
-                const price = stock['Giá chặn'] || '';
-                const tsbd  = hasTSBD  ? `<td>${stock['Tỷ lệ TSBĐ'] || ''}</td>` : '';
-                const quyen = hasQuyen ? `<td>${stock['Quyền CK']  || ''}</td>` : '';
-                const style = opacity ? ' style="opacity:0.6;"' : '';
-                return `<tr${style}><td><strong>${code}</strong></td><td>${loan}</td><td>${price}</td>${tsbd}${quyen}<td>${changeCell}</td></tr>`;
-            }
-
-            // Phân loại từng mã để (a) đếm và (b) đẩy mã thay đổi lên đầu.
-            const rowsAdded = [], rowsChanged = [], rowsUnchanged = [], rowsRemoved = [];
-
-            latestMap.forEach((stock, code) => {
-                if (!prevMap.has(code)) {
-                    rowsAdded.push(renderRow(code, stock, '<span class="tag-added">✅ Thêm mới</span>'));
-                } else {
-                    const prevStock = prevMap.get(code);
-                    const loanChanged  = prevStock['Tỷ lệ cho vay'] !== stock['Tỷ lệ cho vay'];
-                    const priceChanged = prevStock['Giá chặn']      !== stock['Giá chặn'];
-                    const tsbdChanged  = prevStock['Tỷ lệ TSBĐ']    !== stock['Tỷ lệ TSBĐ'];
-                    const quyenChanged = prevStock['Quyền CK']       !== stock['Quyền CK'];
-                    if (loanChanged || priceChanged || tsbdChanged || quyenChanged) {
-                        let changes = [];
-                        if (loanChanged)  changes.push(`Cho vay: ${prevStock['Tỷ lệ cho vay']}→${stock['Tỷ lệ cho vay']}${changeArrow(prevStock['Tỷ lệ cho vay'], stock['Tỷ lệ cho vay'])}`);
-                        if (priceChanged) changes.push(`Giá: ${prevStock['Giá chặn']||'-'}→${stock['Giá chặn']||'-'}${changeArrow(prevStock['Giá chặn'], stock['Giá chặn'])}`);
-                        if (tsbdChanged)  changes.push(`TSBĐ: ${prevStock['Tỷ lệ TSBĐ']||'-'}→${stock['Tỷ lệ TSBĐ']||'-'}${changeArrow(prevStock['Tỷ lệ TSBĐ'], stock['Tỷ lệ TSBĐ'])}`);
-                        if (quyenChanged) changes.push(`Quyền: ${prevStock['Quyền CK']||'-'}→${stock['Quyền CK']||'-'}${changeArrow(prevStock['Quyền CK'], stock['Quyền CK'])}`);
-                        rowsChanged.push(renderRow(code, stock, `<span class="tag-changed">⚠️ ${changes.join(', ')}</span>`));
-                    } else {
-                        rowsUnchanged.push(renderRow(code, stock, ''));
-                    }
-                }
-            });
-
-            // Mã bị xóa (có ở version trước, không còn ở version mới)
-            prevMap.forEach((stock, code) => {
-                if (!latestMap.has(code)) {
-                    rowsRemoved.push(renderRow(code, stock, '<span class="tag-removed">❌ Xóa khỏi danh mục</span>', true));
-                }
-            });
-
-            // Thứ tự hiển thị: thay đổi lên trên (thêm mới → đổi → bị xóa), rồi không đổi
-            html += rowsAdded.join('') + rowsChanged.join('') + rowsRemoved.join('') + rowsUnchanged.join('');
-
-            html += '</tbody></table>';
-
-            const summaryHtml = (prev)
-                ? `<div class="catalog-info" style="background:#fff8e1;">📊 <strong>${rowsAdded.length}</strong> thêm mới · <strong>${rowsRemoved.length}</strong> bị xóa · <strong>${rowsChanged.length}</strong> đổi tỷ lệ/giá · ${rowsUnchanged.length} không đổi</div>`
-                : '';
-            document.getElementById('catalogContent').innerHTML = summaryHtml + html;
-        }
-
-        // ===== SEARCH =====
-        function searchStock() {
-            const query = document.getElementById('searchInput').value.toUpperCase().trim();
-            const resultsDiv = document.getElementById('searchResults');
-
-            if (!query) {
-                resultsDiv.innerHTML = '<p style="color: #999;">Nhập mã để tìm</p>';
-                return;
-            }
-
-            const data = getData();
-            const results = [];
-
-            Object.keys(data).forEach(brokerName => {
-                const broker = data[brokerName];
-                const sorted = sortedVersions(broker);
-                const latest = sorted[sorted.length - 1];
-                
-                latest.stocks.forEach(stock => {
-                    if (stock['Mã CK'] === query) {
-                        results.push({ brokerName, ...stock });
-                    }
-                });
-            });
-
-            const historyHtml = buildHistoryHtml(query);
-
-            if (results.length === 0 && !historyHtml) {
-                resultsDiv.innerHTML = `<p style="color: #999;">❌ Không tìm thấy <strong>${query}</strong></p>`;
-                return;
-            }
-
-            let html = results.length > 0
-                ? `<div class="alert alert-success">✅ Tìm thấy <strong>${results.length}</strong> broker có mã <strong>${query}</strong></div>`
-                : `<div class="alert alert-error">⚠️ Mã <strong>${query}</strong> hiện không còn trong danh mục broker nào (xem lịch sử bên dưới)</div>`;
-
-            results.forEach((r) => {
-                // Chỉ hiện các đề mục có dữ liệu thực (khác rỗng)
-                const rows = [
-                    ['Tỷ lệ cho vay',   r['Tỷ lệ cho vay'], '#f44336'],
-                    ['Giá chặn',         r['Giá chặn'],       '#2196F3'],
-                    ['Tỷ lệ tính TSBĐ', r['Tỷ lệ TSBĐ'],     '#555'],
-                    ['Tỷ lệ cho vay quyền cổ phiếu', r['Quyền CK'], '#e67e22'],
-                ].filter(([, val]) => val && val !== '-' && val !== '');
-
-                html += `<div style="background: #f9f9f9; padding: 12px; border-radius: 4px; margin-bottom: 1rem; border-left: 4px solid #2196F3;">
-                    <div style="font-weight: 600; color: #2196F3; margin-bottom: 8px;">🏢 ${r.brokerName}</div>
-                    <table style="width: 100%; font-size: 13px;">
-                        <tbody>
-                            <tr><td style="color: #666;"><strong>Mã CK</strong></td><td><strong style="color: #2196F3;">${r['Mã CK']}</strong></td></tr>
-                            ${rows.map(([label, val, color]) =>
-                                `<tr><td style="color: #666;"><strong>${label}</strong></td><td style="color: ${color}; font-weight: 600;">${val}</td></tr>`
-                            ).join('')}
-                        </tbody>
-                    </table>
-                </div>`;
-            });
-
-            resultsDiv.innerHTML = html + historyHtml;
-        }
-
-        // Lịch sử thay đổi của 1 mã, nhóm theo broker, mới -> cũ
-        function buildHistoryHtml(code) {
-            const arr = getHistory()[code];
-            if (!arr || arr.length === 0) return '';
-            const byBroker = {};
-            arr.forEach(e => { (byBroker[e.b] = byBroker[e.b] || []).push(e); });
-            const val = v => (v && v !== '-') ? v : '–';
-            let html = `<div style="margin-top:1.5rem;"><div style="font-weight:700;margin-bottom:6px;">📜 Lịch sử thay đổi của ${code}</div>`;
-            Object.keys(byBroker).forEach(b => {
-                const list = byBroker[b].slice().sort((x, y) => String(x.d).localeCompare(String(y.d)));
-                const rows = list.map((e, i) => {
-                    const prev = i > 0 ? list[i - 1] : null;
-                    if (e.rm) {
-                        return `<tr><td>${e.d}</td><td colspan="4" style="color:#c62828;font-weight:600;">❌ Bị loại khỏi danh mục</td></tr>`;
-                    }
-                    const cmp = prev && !prev.rm;
-                    const cell = f => val(e[f]) + (cmp ? changeArrow(prev[f], e[f]) : '');
-                    const tag = !prev ? ' <span style="color:#888;">(mốc đầu)</span>' : (prev.rm ? ' <span style="color:#2e7d32;">🆕 thêm lại</span>' : '');
-                    return `<tr><td>${e.d}${tag}</td><td>${cell('l')}</td><td>${cell('p')}</td><td>${cell('t')}</td><td>${cell('q')}</td></tr>`;
-                }).reverse().join('');
-                html += `<div style="background:#f9f9f9;padding:10px;border-radius:4px;margin-bottom:10px;border-left:4px solid #9c27b0;">
-                    <div style="font-weight:600;color:#9c27b0;margin-bottom:6px;">🏢 ${b}</div>
-                    <table style="width:100%;font-size:12px;"><thead><tr style="text-align:left;color:#666;"><th>Ngày</th><th>Cho vay</th><th>Giá chặn</th><th>TSBĐ</th><th>Quyền</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-            });
-            return html + '</div>';
-        }
-
-        // ===== ALERTS =====
         // ===== EXPORT EXCEL THEO DANH SÁCH MÃ =====
 
         function escapeXml(s) {
@@ -1836,30 +1429,185 @@ AIP
             showAlert(`✅ Đã xuất ${codes.length} mã × ${activeBrokers.length} broker (đang theo dõi)`, 'success');
         }
 
-        function showAlert(msg, type) {
-            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
-            const alertDiv = `<div class="alert ${alertClass}" style="position: fixed; top: 20px; right: 20px; z-index: 2000; min-width: 300px;">${msg}</div>`;
-            document.body.insertAdjacentHTML('beforeend', alertDiv);
-            
-            setTimeout(() => {
-                document.querySelectorAll('.alert')[0]?.remove();
-            }, 3000);
+        // ===== TIỆN ÍCH V11 =====
+        const PARSER_VERSION = 11; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const STALE_DAYS = 45;
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
+        const viDate = d => String(d || '').replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1');
+        const ageDays = d => Math.floor((Date.now() - new Date(String(d).slice(0, 10) + 'T00:00:00')) / 864e5);
+        const isOwn = b => ['vbse', 'cts'].includes(b.toLowerCase());
+        const latestOf = vs => { const s = sortedVersions(vs || []); return [s[s.length - 1], s[s.length - 2]]; };
+
+        // Tự kiểm: đối chiếu số thứ tự trong file với các mã đọc được -> chỉ ra mã bị sót
+        function checkNumbering(text, stocks) {
+            const have = new Set(stocks.map(s => s['Mã CK'])), stt = new Map();
+            const re = /(?:^|\s)(\d{1,4})\s+([A-Z][A-Z0-9]{2,9})(?=\s|$)/g;
+            let m;
+            while ((m = re.exec(text)) !== null) {
+                const k = +m[1]; if (!stt.has(k)) stt.set(k, []); stt.get(k).push(m[2]);
+                re.lastIndex = m.index + m[0].length;
+            }
+            const read = k => (stt.get(k) || []).some(c => have.has(c));
+            let max = 0; stt.forEach((_, k) => { if (read(k) && k <= stocks.length * 1.5 + 5) max = Math.max(max, k); });
+            let hit = 0; for (let k = 1; k <= max; k++) if (read(k)) hit++;
+            if (max < 10 || hit < max * 0.8) return null; // file không có STT rõ ràng -> không kết luận
+            const skip = /^(STT|HOSE|HSX|HNX|UPCOM|CTCP|TCT|NHTM|PAGE|TMCP)$/, missing = [];
+            while ((stt.get(max + 1) || []).some(c => /^[A-Z][A-Z0-9]{2}$/.test(c) && !skip.test(c) && !have.has(c))) max++;
+            for (let k = 1; k <= max; k++) if (!read(k)) missing.push([k, (stt.get(k) || []).find(c => !skip.test(c)) || '?']);
+            return { max, missing };
         }
 
-        // ===== TAB SWITCHING =====
-        function switchTab(tabName, btnElement) {
-            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById(tabName).classList.add('active');
-            if (btnElement) {
-                btnElement.classList.add('active');
-            }
-            
-            if (tabName === 'catalog') {
-                loadCatalog();
-            }
+        function diffVersions(prev, latest) {
+            const r = { added: [], changed: [], removed: [], same: [] };
+            if (!latest) return r;
+            const p = new Map((prev?.stocks || []).map(s => [s['Mã CK'], s])), seen = new Set();
+            latest.stocks.forEach(s => {
+                const code = s['Mã CK'], o = p.get(code); seen.add(code);
+                if (!prev) return r.same.push({ code, s });
+                if (!o) return r.added.push({ code, s });
+                const ch = FIELDS.filter(([f]) => (o[f] || '') !== (s[f] || '')).map(([f, l]) => ({ l, from: o[f], to: s[f] }));
+                (ch.length ? r.changed : r.same).push({ code, s, ch });
+            });
+            p.forEach((s, code) => { if (!seen.has(code)) r.removed.push({ code, s }); });
+            return r;
         }
+
+        // Các dấu hiệu bất thường của một danh mục đã lưu
+        function versionProblems(v) {
+            const out = [];
+            if (v.check?.missing?.length) out.push(`Đọc sót ${v.check.missing.length} mã so với số thứ tự trong file: ${v.check.missing.slice(0, 8).map(([k, c]) => `${c} (STT ${k})`).join(', ')}`);
+            const odd = v.stocks.filter(s => !/^\d{1,3}(\.\d+)?%$/.test(s['Tỷ lệ cho vay'] || '')).map(s => s['Mã CK']);
+            if (odd.length) out.push(`${odd.length} mã không có tỷ lệ cho vay hợp lệ: ${odd.slice(0, 8).join(', ')}`);
+            const show = (l, f) => l.slice(0, 8).map(s => `${s['Mã CK']} (${s[f]})`).join(', ');
+            const rate = v.stocks.filter(s => numericValue(s['Tỷ lệ cho vay']) % 5);
+            if (rate.length && rate.length <= v.stocks.length * 0.1) out.push(`Tỷ lệ lẻ bất thường, có thể đọc nhầm cột: ${show(rate, 'Tỷ lệ cho vay')}`);
+            const price = v.stocks.filter(s => { const g = s['Giá chặn'] || ''; return /^[\d.,\s]+$/.test(g) && numericValue(g) > 0 && numericValue(g) < 1000; });
+            if (price.length && price.length <= v.stocks.length * 0.1) out.push(`Giá chặn nhỏ bất thường, có thể đọc thiếu số: ${show(price, 'Giá chặn')}`);
+            if (ageDays(v.date) < -31) out.push(`Ngày ${viDate(v.date)} nằm quá xa trong tương lai, có thể đọc sai ngày`);
+            return out;
+        }
+
+        // ===== TỔNG QUAN =====
+        function renderOverview() {
+            const data = getData(), names = Object.keys(data).sort((a, b) => isOwn(b) - isOwn(a) || a.localeCompare(b));
+            const auto = window.autoState || { scan: {}, held: [] }, notes = [], hot = {};
+            const add = (lv, b, t, extra = '') => notes.push([lv, `<li><span class="pill ${lv}">${esc(b)}</span><span>${t}</span>${extra}</li>`]);
+            auto.held.forEach(h => add('bad', h.broker, `Có bản mới nhưng chưa lưu: ${esc(h.reason)}. <span class="mute">${esc(h.name)}</span>`, `<button data-force="${esc(h.id)}">Xem và lưu bản này</button>`));
+            const rows = names.map(b => {
+                const [v, prev] = latestOf(data[b]); if (!v) return '';
+                const d = diffVersions(prev, v), age = ageDays(v.confirmed || v.date), prob = versionProblems(v), scan = auto.scan[b];
+                prob.forEach(t => add('bad', b, esc(t)));
+                (scan?.notes || []).forEach(n => { const u = n.match(/https?:\S+/)?.[0]; add('warn', b, esc(n.replace(u || '', '').replace(/[:\s]+$/, '')), u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Mở thông báo ${esc((u.match(/tlkq-([^/]+)/)?.[1] || '').toUpperCase().replace(/-VA-/g, ', '))}</a>` : ''); });
+                if (scan && !scan.ok) add('warn', b, `Lần quét gần nhất không lấy được, đang dùng bản đã lưu. <span class="mute">${esc(String(scan.error).replace(/https?:\S+/g, '').slice(0, 90))}</span>`);
+                if (age > STALE_DAYS) add('warn', b, `Bản đang lưu đã ${age} ngày tuổi (${viDate(v.confirmed || v.date)}). Nên xem trên web có bản mới chưa.`);
+                [['added', '+'], ['changed', '±'], ['removed', '−']].forEach(([k, s]) => d[k].forEach(x => (hot[x.code] = hot[x.code] || []).push([b, s, x])));
+                const st = prob.length ? ['bad', 'Cần kiểm tra'] : auto.held.some(h => h.broker === b) ? ['bad', 'Có bản chờ duyệt'] : age > STALE_DAYS ? ['warn', 'Cũ'] : v.check ? ['ok', `Đủ ${v.check.max}/${v.check.max}`] : ['ok', 'Đọc được'];
+                const c = (n, cls, s) => `<td class="n ${n ? cls : 'mute'}">${prev ? (n ? s + n : '0') : '–'}</td>`;
+                return `<tr class="go${isOwn(b) ? ' own' : ''}" tabindex="0" data-broker="${esc(b)}"><td>${brokerHasUnseenChanges(b, data[b]) ? '<span class="dot" title="Có thay đổi chưa xem"></span>' : ''}<strong>${esc(b)}</strong></td><td>${viDate(v.confirmed || v.date)}${v.confirmed ? ` <span class="mute">(không đổi từ ${viDate(v.date)})</span>` : v.dateSource === 'upload' ? ' <span class="mute">(ước)</span>' : ''}</td><td class="n">${v.stocks.length}</td>${c(d.added.length, 'up', '+')}${c(d.changed.length, '', '')}${c(d.removed.length, 'down', '−')}<td><span class="pill ${st[0]}">${st[1]}</span></td></tr>`;
+            }).join('');
+            Object.keys(auto.scan).filter(b => !data[b] && !auto.scan[b].ok).forEach(b => add('bad', b, 'Chưa lấy được danh mục nào. ' + esc(auto.scan[b].error)));
+            notes.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
+            document.getElementById('noticeTitle').textContent = notes.length ? `Cần chú ý (${notes.length})` : 'Không có gì cần chú ý';
+            document.getElementById('notices').innerHTML = notes.map(n => n[1]).join('');
+            document.getElementById('overviewTable').innerHTML = rows ? `<table><thead><tr><th>Công ty</th><th>Ngày áp dụng</th><th class="n">Số mã</th><th class="n">Thêm</th><th class="n">Đổi</th><th class="n">Bớt</th><th>Tự kiểm tra</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="mute">Chưa có dữ liệu. Vào "Nạp file, sao lưu" để bắt đầu.</p>';
+            const many = Object.entries(hot).filter(([, a]) => a.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 15);
+            document.getElementById('hotCard').hidden = !many.length;
+            document.getElementById('hot').innerHTML = many.map(([c, a]) => `<div class="row"><button class="btn-secondary" data-code="${esc(c)}">${esc(c)}</button>${a.map(([b, s]) => `<span class="${s === '+' ? 'up' : s === '−' ? 'down' : ''}">${esc(b)}: ${s === '+' ? 'thêm' : s === '−' ? 'bớt' : 'đổi'}</span>`).join(' ')}</div>`).join('');
+        }
+
+        // ===== DANH MỤC =====
+        let currentBroker = null, catFilter = 'all', catText = '';
+        function loadCatalog() {
+            const data = getData(), names = Object.keys(data);
+            document.getElementById('catalogSelector').innerHTML = names.map(b => `<button data-broker="${esc(b)}" class="${b === currentBroker ? 'on' : ''}">${brokerHasUnseenChanges(b, data[b]) ? '<span class="dot"></span>' : ''}${esc(b)}</button>`).join('') || '<p class="mute">Chưa có dữ liệu.</p>';
+            if (currentBroker && !data[currentBroker]) { currentBroker = null; document.getElementById('catalogContent').innerHTML = ''; }
+            renderOverview();
+        }
+        function showCatalog(b) {
+            const [v, prev] = latestOf(getData()[b]); if (!v) return;
+            currentBroker = b; catFilter = 'all'; catText = '';
+            markBrokerViewed(b, v.date); loadCatalog();
+            const d = diffVersions(prev, v), prob = versionProblems(v), n = k => d[k].length;
+            const f = (k, t) => `<button data-filter="${k}" class="${k === 'all' ? 'on' : ''}">${t}</button>`;
+            document.getElementById('catalogContent').innerHTML = `
+                <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(b)}, ${viDate(v.confirmed || v.date)}${v.confirmed ? ` <span class="mute" style="font-size:13px;font-weight:400">(không đổi từ ${viDate(v.date)})</span>` : ''}</h2><span class="mute">${v.stocks.length} mã. ${prev ? `So với bản ${viDate(prev.date)} (${prev.stocks.length} mã)` : 'Chưa có bản trước để so sánh'}${v.dateSource === 'upload' ? '. Ngày ước theo lúc nạp' : v.dateSource === 'filename' ? '. Ngày lấy từ tên file' : ''}</span></div><button class="btn-danger" data-del="${esc(b)}">Xóa dữ liệu ${esc(b)}</button></div>
+                ${prob.map(p => `<div class="alert alert-error">${esc(p)}</div>`).join('')}
+                <div class="row"><input type="search" id="catText" placeholder="Lọc theo mã" style="max-width:180px"><div class="chips" style="margin:0" id="catFilters">${f('all', 'Tất cả')}${prev ? f('diff', `Có thay đổi (${n('added') + n('changed') + n('removed')})`) + f('added', `Thêm (${n('added')})`) + f('changed', `Đổi (${n('changed')})`) + f('removed', `Bớt (${n('removed')})`) : ''}</div></div>
+                <div class="tall" id="catTable"></div>`;
+            renderCatalogTable();
+        }
+        function renderCatalogTable() {
+            const [v, prev] = latestOf(getData()[currentBroker]), d = diffVersions(prev, v);
+            const cols = FIELDS.filter(([f], i) => i === 0 || v.stocks.some(s => s[f]));
+            const note = { added: () => '<span class="pill ok">Thêm mới</span>', removed: () => '<span class="pill bad">Bị loại</span>', same: () => '', changed: x => x.ch.map(c => `${c.l}: ${esc(c.from || '–')} → <strong>${esc(c.to || '–')}</strong>${changeArrow(c.from, c.to)}`).join('<br>') };
+            const rows = ['added', 'changed', 'removed', 'same'].filter(k => catFilter === 'all' || catFilter === k || (catFilter === 'diff' && k !== 'same'))
+                .flatMap(k => d[k].filter(x => x.code.includes(catText)).map(x => `<tr class="go${k === 'removed' ? ' gone' : ''}" data-code="${esc(x.code)}"><td><strong>${esc(x.code)}</strong></td>${cols.map(([f]) => `<td class="n">${esc(x.s[f])}</td>`).join('')}<td>${note[k](x)}</td></tr>`));
+            document.getElementById('catTable').innerHTML = `<table><thead><tr><th>Mã</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join('')}<th>Thay đổi</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="6" class="mute">Không có mã nào khớp</td></tr>'}</tbody></table>`;
+        }
+
+        // ===== TÌM VÀ SO SÁNH =====
+        function searchStock() {
+            const q = document.getElementById('searchInput').value.toUpperCase(), codes = [...new Set(q.split(/[\s,;]+/).filter(Boolean))];
+            const out = document.getElementById('searchResults'), sug = document.getElementById('searchSuggest');
+            const data = getData(), maps = Object.keys(data).map(b => { const [v] = latestOf(data[b]); return v && { b, v, m: new Map(v.stocks.map(s => [s['Mã CK'], s])) }; }).filter(Boolean).sort((a, b) => isOwn(b.b) - isOwn(a.b));
+            const all = new Set(maps.flatMap(x => [...x.m.keys()])), last = codes[codes.length - 1] || '';
+            sug.innerHTML = last && !all.has(last) ? [...all].filter(c => c.startsWith(last)).sort().slice(0, 12).map(c => `<button data-pick="${esc(c)}">${esc(c)}</button>`).join('') : '';
+            if (!codes.length) { out.innerHTML = ''; return; }
+            if (codes.length > 1) {
+                out.innerHTML = `<div class="tall"><table><thead><tr><th>Mã</th>${maps.map(x => `<th class="n">${esc(x.b)}</th>`).join('')}</tr></thead><tbody>${codes.map(c => `<tr class="go" data-code="${esc(c)}"><td><strong>${esc(c)}</strong></td>${maps.map(x => { const s = x.m.get(c); return `<td class="n${s ? '' : ' mute'}">${s ? esc(s['Tỷ lệ cho vay'] || '?') : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="hint" style="margin-top:8px">Tỷ lệ cho vay. Dấu – là không có trong danh mục.</p>`;
+                return;
+            }
+            const c = codes[0], hist = buildHistoryHtml(c), num = s => numericValue(s?.['Tỷ lệ cho vay']) ?? -1;
+            const has = maps.filter(x => x.m.has(c));
+            if (!has.length && !hist) { out.innerHTML = `<p class="mute">${sug.innerHTML ? 'Chọn mã gợi ý ở trên, hoặc gõ tiếp.' : `Không công ty nào có mã ${esc(c)}.`}</p>`; return; }
+            const own = maps.find(x => isOwn(x.b)), others = has.filter(x => !isOwn(x.b)).map(x => num(x.m.get(c))).filter(x => x >= 0).sort((a, b) => a - b), k = others.length >> 1;
+            const med = others.length ? (others.length % 2 ? others[k] : (others[k - 1] + others[k]) / 2) : null;
+            const list = maps.slice().sort((x, y) => num(y.m.get(c)) - num(x.m.get(c)));
+            out.innerHTML = `<div class="alert alert-success"><strong>${has.length}/${maps.length}</strong> công ty có mã ${esc(c)}.${own && med !== null ? ` VBSE: <strong>${own.m.has(c) ? esc(own.m.get(c)['Tỷ lệ cho vay']) : 'không có'}</strong>, trung vị ${others.length} công ty khác có mã này: <strong>${med}%</strong>.` : ''}</div>
+                <div class="scroll"><table><thead><tr><th>Công ty</th><th>Cho vay</th><th class="n">Giá chặn</th><th class="n">TSBĐ</th><th class="n">Quyền</th><th>Danh mục ngày</th></tr></thead><tbody>${list.map(x => { const s = x.m.get(c), l = num(s); return `<tr class="${isOwn(x.b) ? 'own' : ''}${s ? '' : ' gone'}"><td><strong>${esc(x.b)}</strong></td>${s ? `<td style="white-space:nowrap">${esc(s['Tỷ lệ cho vay'])}<span class="bar" style="width:${Math.max(0, l) * 1.6}px"></span></td>${['Giá chặn', 'Tỷ lệ TSBĐ', 'Quyền CK'].map(f => `<td class="n">${esc(s[f] || '–')}</td>`).join('')}` : '<td colspan="4">Không có trong danh mục</td>'}<td>${viDate(x.v.confirmed || x.v.date)}</td></tr>`; }).join('')}</tbody></table></div>${hist}`;
+        }
+        function openCode(c) { switchTab('search'); document.getElementById('searchInput').value = c; searchStock(); }
+
+        function buildHistoryHtml(code) {
+            const arr = getHistory()[code]; if (!arr?.length) return '';
+            const by = {}; arr.forEach(e => (by[e.b] = by[e.b] || []).push(e));
+            const rows = Object.entries(by).flatMap(([b, l]) => {
+                l = l.slice().sort((x, y) => String(x.d).localeCompare(String(y.d)));
+                return l.map((e, i) => { const p = l[i - 1]; if (!p) return null; // mốc đầu không phải thay đổi
+                    const t = e.rm ? '<span class="pill bad">Bị loại</span>' : p.rm ? `<span class="pill ok">Thêm lại</span> ${esc(e.l)}` : [['l', 'Cho vay'], ['p', 'Giá chặn'], ['t', 'TSBĐ'], ['q', 'Quyền']].filter(([f]) => (p[f] || '') !== (e[f] || '')).map(([f, n]) => `${n}: ${esc(p[f] || '–')} → <strong>${esc(e[f] || '–')}</strong>${changeArrow(p[f], e[f])}`).join(', ');
+                    if (!t) return null;
+                    return [e.d, `<tr><td>${viDate(e.d)}</td><td><strong>${esc(b)}</strong></td><td>${t}</td></tr>`]; }).filter(Boolean);
+            }).sort((a, b) => String(b[0]).localeCompare(String(a[0])));
+            return `<h3>Lịch sử thay đổi của ${esc(code)}</h3>` + (rows.length ? `<div class="scroll"><table><thead><tr><th>Ngày</th><th>Công ty</th><th>Thay đổi</th></tr></thead><tbody>${rows.map(r => r[1]).join('')}</tbody></table></div>` : '<p class="mute">Chưa ghi nhận thay đổi nào kể từ khi bắt đầu lưu.</p>');
+        }
+
+        // ===== THÔNG BÁO, TAB, SỰ KIỆN =====
+        function showAlert(msg, type) {
+            const el = document.createElement('div');
+            el.className = `alert toast ${type === 'success' ? 'alert-success' : 'alert-error'}`; el.setAttribute('role', 'status'); el.textContent = msg;
+            document.body.appendChild(el); setTimeout(() => el.remove(), 5000);
+        }
+        function switchTab(name) {
+            document.querySelectorAll('.content').forEach(e => e.classList.toggle('active', e.id === name));
+            document.querySelectorAll('.tab-btn').forEach(e => e.classList.toggle('active', e.dataset.tab === name));
+            if (name === 'overview' || name === 'catalog') loadCatalog();
+            if (name === 'catalog' && !currentBroker) { const b = Object.keys(getData())[0]; if (b) showCatalog(b); }
+            if (name === 'search') { searchStock(); document.getElementById('searchInput').focus(); }
+        }
+        document.addEventListener('click', e => {
+            const t = e.target.closest('[data-del],[data-filter],[data-pick],[data-code],[data-broker]'); if (!t) return;
+            const d = t.dataset;
+            if (d.del) deleteBroker(d.del);
+            else if (d.filter) { catFilter = d.filter; document.querySelectorAll('#catFilters button').forEach(b => b.classList.toggle('on', b === t)); renderCatalogTable(); }
+            else if (d.pick) { const i = document.getElementById('searchInput'); i.value = i.value.replace(/[^\s,;]*$/, d.pick); searchStock(); i.focus(); }
+            else if (d.code) openCode(d.code);
+            else if (d.broker) { currentBroker = d.broker; switchTab('catalog'); showCatalog(d.broker); }
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('tr.go')) e.target.click(); });
+        document.addEventListener('input', e => { if (e.target.id === 'catText') { catText = e.target.value.toUpperCase().trim(); renderCatalogTable(); } });
+        { const z = document.getElementById('drop');
+          ['dragover', 'dragleave', 'drop'].forEach(n => z.addEventListener(n, e => { e.preventDefault(); z.classList.toggle('over', n === 'dragover'); if (n === 'drop' && e.dataTransfer.files[0]) handlePdfSelect({ target: { files: e.dataTransfer.files, value: '' } }); })); }
 
         seedHistoryIfEmpty();
         loadCatalog();
