@@ -71,10 +71,18 @@
    "name": "1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
    "url": "https://www.masvn.com/api/attachment/file/1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
    "at": "2026-12-24T05:19:17.630Z"
+  },
+  {
+   "id": "Kafi-4980ddc7c087",
+   "broker": "Kafi",
+   "kind": "pdf",
+   "name": "Kafi 17.11.2026.pdf",
+   "url": "https://drive.google.com/uc?export=download&id=1-S9j2EK5G9FtywtbXk9wSinfQOENNrzp",
+   "at": "2026-12-24T06:19:01.411Z"
   }
  ],
  "last": {
-  "at": "2026-12-24T05:19:17.630Z",
+  "at": "2026-12-24T06:19:01.411Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -104,7 +112,7 @@
    },
    "Mirae Asset": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
     "notes": []
    },
@@ -130,6 +138,12 @@
     "ok": true,
     "isNew": false,
     "name": "DNSE 12-2026.pdf",
+    "notes": []
+   },
+   "Kafi": {
+    "ok": true,
+    "isNew": true,
+    "name": "Kafi 17.11.2026.pdf",
     "notes": []
    }
   }
