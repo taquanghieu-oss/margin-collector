@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:3000;max-width:420px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #2196F3;border-radius:6px;padding:10px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.2)';
-  bar.innerHTML = '<button id="autoUpdate">🔄 Cập nhật ngay</button> <span id="autoWhen"></span><div id="autoReport"></div>';
+  bar.innerHTML = '<button id="autoUpdate">🔄 Cập nhật ngay</button> <span id="autoWhen"></span><div id="autoMsg" style="font-weight:600;margin:6px 0"></div><div id="autoReport"></div><a href="#" id="autoForget" style="font-size:11px;color:#666">Xóa mã truy cập trên máy này</a>';
   document.body.appendChild(bar);
   let busy = false;
 
@@ -43,7 +43,7 @@
     if (busy) return;
     busy = true;
     try {
-      const s = await (await fetch('state.json', { cache: 'no-store' })).json();
+      const s = await (await fetch('state.json?t=' + Date.now(), { cache: 'no-store' })).json();
       for (const item of s.items) {
         if (done()[item.id]) continue;
         let r;
@@ -62,6 +62,45 @@
     } catch { document.getElementById('autoWhen').textContent = '❌ Không đọc được dữ liệu thu thập'; }
     finally { busy = false; }
   }
-  document.getElementById('autoUpdate').onclick = () => window.open('https://github.com/taquanghieu-oss/margin-collector/actions/workflows/collect.yml', '_blank'); // bấm Run workflow ở trang đó
+  // Một chạm: gọi GitHub chạy bộ thu thập bằng mã truy cập (token) chỉ lưu trên trình duyệt này
+  const TOKEN = 'collectorToken';
+  const API = 'https://api.github.com/repos/taquanghieu-oss/margin-collector/actions/workflows/collect.yml/dispatches';
+  const button = document.getElementById('autoUpdate');
+  const say = m => { document.getElementById('autoMsg').textContent = m; };
+  const lastAt = async () => (await (await fetch('state.json?t=' + Date.now(), { cache: 'no-store' })).json()).last;
+
+  async function update() {
+    let token = localStorage.getItem(TOKEN);
+    if (!token) {
+      token = (window.prompt('Dán mã truy cập GitHub (chỉ cần một lần, lưu trên máy này).\nTạo tại github.com/settings/personal-access-tokens/new:\n- Repository access: chỉ margin-collector\n- Permissions > Actions: Read and write') || '').trim();
+      if (!token) return;
+    }
+    button.disabled = true;
+    try {
+      const before = (await lastAt())?.at;
+      const res = await fetch(API, { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'main' }) });
+      if (!res.ok) {
+        if ([401, 403, 404].includes(res.status)) localStorage.removeItem(TOKEN);
+        return say(`❌ GitHub từ chối (${res.status}). Kiểm tra lại mã truy cập rồi bấm lại.`);
+      }
+      localStorage.setItem(TOKEN, token);
+      const start = Date.now();
+      while (Date.now() - start < 15 * 60000) {
+        say(`⏳ Đang quét… ${Math.round((Date.now() - start) / 1000)} giây (thường vài phút, cứ để trang mở)`);
+        await new Promise(r => setTimeout(r, 15000));
+        const last = await lastAt().catch(() => null);
+        if (last && last.at !== before) {
+          await refresh();
+          const fresh = Object.entries(last.brokers || {}).filter(([, x]) => x.ok && x.isNew).map(([b]) => b);
+          const failed = Object.entries(last.brokers || {}).filter(([, x]) => !x.ok).map(([b]) => b);
+          return say((fresh.length ? '✅ Quét xong, danh mục mới: ' + fresh.join(', ') : '✅ Quét xong, không có danh mục mới') + (failed.length ? '. Lỗi: ' + failed.join(', ') : ''));
+        }
+      }
+      say('⚠️ Quá 15 phút chưa thấy kết quả. Xem tại tab Actions trên GitHub.');
+    } catch (e) { say('❌ ' + e.message); }
+    finally { button.disabled = false; }
+  }
+  button.onclick = update;
+  document.getElementById('autoForget').onclick = e => { e.preventDefault(); localStorage.removeItem(TOKEN); say('Đã xóa mã truy cập.'); };
   refresh(); setInterval(refresh, 60000);
 })();
