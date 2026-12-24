@@ -31,10 +31,42 @@
    "name": "VPS 11.2026",
    "url": "https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-112026",
    "at": "2026-12-24T04:51:56.612Z"
+  },
+  {
+   "id": "MBS-1e0763eb003d",
+   "broker": "MBS",
+   "kind": "pdf",
+   "name": "47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
+   "url": "https://mbs.com.vn/files/uploads/2026/12/47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
+   "at": "2026-12-24T05:12:30.589Z"
+  },
+  {
+   "id": "FPTS-cb6fb9d6fd6e",
+   "broker": "FPTS",
+   "kind": "pdf",
+   "name": "danh-muc-ky-quy-15122026.pdf",
+   "url": "https://fpts.com.vn/media/12479/danh-muc-ky-quy-15122026.pdf",
+   "at": "2026-12-24T05:12:30.589Z"
+  },
+  {
+   "id": "Yuanta-cc4d30a0f475",
+   "broker": "Yuanta",
+   "kind": "pdf",
+   "name": "YSVN_MarginStock_20261214-1.pdf",
+   "url": "https://yuanta.com.vn/wp-content/uploads/2026/12/YSVN_MarginStock_20261214-1.pdf",
+   "at": "2026-12-24T05:12:30.589Z"
+  },
+  {
+   "id": "DNSE-dec505394da4",
+   "broker": "DNSE",
+   "kind": "pdf",
+   "name": "DNSE 12-2026.pdf",
+   "url": "https://drive.google.com/uc?export=download&id=1zENL9agmspLtQkbcPuheqSfFMXWpOvjp",
+   "at": "2026-12-24T05:12:30.589Z"
   }
  ],
  "last": {
-  "at": "2026-12-24T05:01:52.530Z",
+  "at": "2026-12-24T05:12:30.589Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -62,6 +94,38 @@
     "ok": true,
     "isNew": false,
     "name": "VPS 11.2026",
+    "notes": []
+   },
+   "Mirae Asset": {
+    "ok": false,
+    "error": "Không thấy bài cập nhật danh mục"
+   },
+   "MBS": {
+    "ok": true,
+    "isNew": true,
+    "name": "47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
+    "notes": []
+   },
+   "ACBS": {
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
+   },
+   "FPTS": {
+    "ok": true,
+    "isNew": true,
+    "name": "danh-muc-ky-quy-15122026.pdf",
+    "notes": []
+   },
+   "Yuanta": {
+    "ok": true,
+    "isNew": true,
+    "name": "YSVN_MarginStock_20261214-1.pdf",
+    "notes": []
+   },
+   "DNSE": {
+    "ok": true,
+    "isNew": true,
+    "name": "DNSE 12-2026.pdf",
     "notes": []
    }
   }
