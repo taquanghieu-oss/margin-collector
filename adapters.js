@@ -48,9 +48,12 @@ async function newestPdf(page, ctx, url, re, key) {
 const ADAPTERS = {
   async 'Mirae Asset'(page, ctx, src) {
     await open(page, src);
+    // trang dựng bằng JavaScript, link hiện chậm
+    await page.waitForSelector('a[href*="margin-trading-securities-list"]', { state: 'attached', timeout: 45000 });
     const hit = newest(await links(page), /margin-trading-securities-list-(\d+)/, m => m[1].padStart(12, '0'));
     if (!hit) throw new Error('Không thấy bài cập nhật danh mục');
     await open(page, hit.u.replace('www.masvn.com', 'masvn.com'));
+    await page.waitForFunction(() => /attachment\/file\/[^"'<> ]*GDKQ[^"'<> ]*\.pdf/.test(document.documentElement.innerHTML), null, { timeout: 45000 });
     const files = (await page.content()).match(/attachment\/file\/[^"'\\<> ]*GDKQ[^"'\\<> ]*\.pdf/g);
     if (!files) throw new Error('Bài viết không có file danh mục: ' + hit.u);
     return pdf(ctx, new URL('/api/' + files.sort().pop(), hit.u).href);
