@@ -8,13 +8,15 @@
   bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:3000;max-width:420px;max-height:60vh;overflow:auto;background:#fff;border:1px solid #2196F3;border-radius:6px;padding:10px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.2)';
   bar.innerHTML = '<button id="autoUpdate">🔄 Cập nhật ngay</button> <span id="autoWhen"></span><div id="autoMsg" style="font-weight:600;margin:6px 0"></div><div id="autoReport"></div><a href="#" id="autoForget" style="font-size:11px;color:#666">Xóa mã truy cập trên máy này</a>';
   document.body.appendChild(bar);
-  let busy = false;
+  let busy = false, items = [];
 
-  async function importItem(item) {
+  async function importItem(item, force) {
     const msgs = [];
     const oc = window.confirm, oa = window.alert;
-    window.confirm = m => { msgs.push(m.split('\n')[0]); return false; }; // có cảnh báo thì KHÔNG tự lưu
-    window.alert = m => msgs.push(m);
+    if (!force) { // có cảnh báo thì KHÔNG tự lưu; khi người dùng bấm lưu thì để hộp thoại hiện ra
+      window.confirm = m => { msgs.push(m.split('\n')[0]); return false; };
+      window.alert = m => msgs.push(m);
+    }
     try {
       const res = await fetch('files/' + item.id);
       document.getElementById('brokerSelect').value = item.broker;
@@ -30,7 +32,13 @@
       const prev = versions[versions.length - 1];
       if (prev) {
         if (JSON.stringify(prev.stocks) === JSON.stringify(stocks)) return { same: true };
-        if (stocks.length < prev.stocks.length * 0.9) return { held: `Chỉ đọc được ${stocks.length} mã, bản trước ${prev.stocks.length}` };
+        if (force) {
+          const codes = a => a.map(x => x['Mã CK']);
+          const now = new Set(codes(stocks)), old = new Set(codes(prev.stocks));
+          const gone = [...old].filter(c => !now.has(c)), added = [...now].filter(c => !old.has(c));
+          const list = a => a.length ? a.slice(0, 60).join(', ') + (a.length > 60 ? '…' : '') : 'không có';
+          if (!oc(`${item.broker}: bản mới ${stocks.length} mã, bản đang lưu ${prev.stocks.length} mã.\n\nBị bớt (${gone.length}): ${list(gone)}\n\nThêm mới (${added.length}): ${list(added)}\n\nLưu bản mới này?`)) return { cancelled: true };
+        } else if (stocks.length < prev.stocks.length * 0.9) return { held: `Chỉ đọc được ${stocks.length} mã, bản trước ${prev.stocks.length}` };
       }
       parseMarkdown();
       if (msgs.length) return { held: msgs.join(' ') };
@@ -53,10 +61,11 @@
       const d = done();
       const rows = Object.entries(s.last?.brokers || {}).map(([b, x]) => {
         if (!x.ok) return `<div style="color:#c62828">❌ ${esc(b)}: ${esc(x.error)}</div>`;
-        const held = Object.values(d).filter(v => v.broker === b && v.name === x.name && v.held)[0];
+        const [id, held] = Object.entries(d).find(([, v]) => v.broker === b && v.name === x.name && v.held) || [];
         const notes = (x.notes || []).map(n => `<div style="color:#e65100">⚠️ ${esc(n)}</div>`).join('');
-        return (held ? `<div style="color:#c62828">⛔ ${esc(b)} chưa lưu: ${esc(held.held)} (${esc(x.name)})</div>` : `<div style="color:#2e7d32">✅ ${esc(b)}: ${esc(x.name)}${x.isNew ? ' (mới)' : ''}</div>`) + notes;
+        return (held ? `<div style="color:#c62828">⛔ ${esc(b)} chưa lưu: ${esc(held.held)} (${esc(x.name)}) <button data-force="${esc(id)}">Xem và lưu bản này</button></div>` : `<div style="color:#2e7d32">✅ ${esc(b)}: ${esc(x.name)}${x.isNew ? ' (mới)' : ''}</div>`) + notes;
       }).join('');
+      items = s.items;
       document.getElementById('autoWhen').textContent = s.last ? 'Quét lúc ' + new Date(s.last.at).toLocaleString('vi-VN') : 'Chưa quét lần nào';
       document.getElementById('autoReport').innerHTML = (s.last?.error ? `<div style="color:#c62828">❌ ${esc(s.last.error)}</div>` : '') + rows;
     } catch { document.getElementById('autoWhen').textContent = '❌ Không đọc được dữ liệu thu thập'; }
@@ -102,5 +111,18 @@
   }
   button.onclick = update;
   document.getElementById('autoForget').onclick = e => { e.preventDefault(); localStorage.removeItem(TOKEN); say('Đã xóa mã truy cập.'); };
+  // Người dùng tự duyệt bản đang bị giữ lại
+  document.getElementById('autoReport').onclick = async e => {
+    const item = items.find(i => i.id === e.target.dataset?.force);
+    if (!item || busy) return;
+    busy = true;
+    try {
+      const r = await importItem(item, true);
+      if (r.saved || r.same) { mark(item.id, { ...r, broker: item.broker, name: item.name }); say(`✅ Đã lưu ${item.broker}${r.saved ? ': ' + r.saved + ' mã' : ''}`); }
+      else if (!r.cancelled) say('❌ Chưa lưu được: ' + (r.held || ''));
+    } catch (err) { say('❌ ' + err.message); }
+    finally { busy = false; }
+    refresh();
+  };
   refresh(); setInterval(refresh, 60000);
 })();
