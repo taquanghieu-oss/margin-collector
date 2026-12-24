@@ -12,6 +12,7 @@ const SOURCES = {
   ACBS:    'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay',
   FPTS:    'https://fpts.com.vn/ho-tro-khach-hang/dich-vu-tai-chinh/giao-dich-ky-quy/danh-muc-ky-quy/danh-muc-ky-quy/{YYYY}/',
   Yuanta:  'https://yuanta.com.vn/category/danh-muc-ky-quy',
+  Kafi:    'https://kafi.vn/support/detail?tab=ttgd_k_trade',
   DNSE:    'https://www.dnse.com.vn/tin-tuc/danh-muc-giao-dich-ky-quy-{KY}',
 };
 
@@ -46,6 +47,24 @@ async function newestPdf(page, ctx, url, re, key) {
 }
 
 const ADAPTERS = {
+  async Kafi(page, ctx, src) {
+    await open(page, src);
+    // link không có địa chỉ: bấm vào thì trang mở file Google Drive trong khung xem
+    const items = page.locator('a.linkpdf', { hasText: /cho vay GDKQ/i });
+    await items.first().waitFor({ state: 'attached', timeout: 45000 });
+    const dated = (await items.allInnerTexts())
+      .map((t, i) => ({ i, d: t.match(/(\d{2})\/(\d{2})\/(\d{4})/) }))
+      .filter(x => x.d)
+      .sort((a, b) => (b.d[3] + b.d[2] + b.d[1]).localeCompare(a.d[3] + a.d[2] + a.d[1]));
+    if (!dated.length) throw new Error('Không thấy mục danh mục trên ' + src);
+    await items.nth(dated[0].i).click();
+    const frame = page.locator('iframe[src*="drive.google.com/file/d/"]').first();
+    await frame.waitFor({ state: 'attached', timeout: 30000 });
+    const id = (await frame.getAttribute('src')).match(/\/file\/d\/([\w-]+)/)[1];
+    const out = await pdf(ctx, 'https://drive.google.com/uc?export=download&id=' + id);
+    out.name = `Kafi ${dated[0].d[1]}.${dated[0].d[2]}.${dated[0].d[3]}.pdf`;
+    return out;
+  },
   async 'Mirae Asset'(page, ctx, src) {
     await open(page, src);
     // trang dựng bằng JavaScript, link hiện chậm
