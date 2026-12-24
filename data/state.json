@@ -79,10 +79,26 @@
    "name": "Kafi 17.11.2026.pdf",
    "url": "https://drive.google.com/uc?export=download&id=1-S9j2EK5G9FtywtbXk9wSinfQOENNrzp",
    "at": "2026-12-24T06:19:01.411Z"
+  },
+  {
+   "id": "Mirae Asset-59c62ff0c6c5",
+   "broker": "Mirae Asset",
+   "kind": "pdf",
+   "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
+   "url": "https://www.masvn.com/api/attachment/file/1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
+   "at": "2026-12-24T09:24:30.167Z"
+  },
+  {
+   "id": "Yuanta-58a0255b6e3e",
+   "broker": "Yuanta",
+   "kind": "pdf",
+   "name": "YSVN_MarginStock_20261225.pdf",
+   "url": "https://yuanta.com.vn/wp-content/uploads/2026/12/YSVN_MarginStock_20261225.pdf",
+   "at": "2026-12-24T09:24:30.167Z"
   }
  ],
  "last": {
-  "at": "2026-12-24T06:19:01.411Z",
+  "at": "2026-12-24T09:24:30.167Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -107,13 +123,15 @@
     ]
    },
    "VPS": {
-    "ok": false,
-    "error": "page.goto: net::ERR_CONNECTION_TIMED_OUT at https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-102026"
+    "ok": true,
+    "isNew": false,
+    "name": "VPS 11.2026",
+    "notes": []
    },
    "Mirae Asset": {
     "ok": true,
-    "isNew": false,
-    "name": "1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
+    "isNew": true,
+    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
     "notes": []
    },
    "MBS": {
@@ -130,8 +148,8 @@
    },
    "Yuanta": {
     "ok": true,
-    "isNew": false,
-    "name": "YSVN_MarginStock_20261214-1.pdf",
+    "isNew": true,
+    "name": "YSVN_MarginStock_20261225.pdf",
     "notes": []
    },
    "DNSE": {
@@ -142,7 +160,7 @@
    },
    "Kafi": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "Kafi 17.11.2026.pdf",
     "notes": []
    }
