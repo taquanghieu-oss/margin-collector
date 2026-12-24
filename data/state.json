@@ -1,0 +1,69 @@
+{
+ "items": [
+  {
+   "id": "Vietcap-c085c750e4af",
+   "broker": "Vietcap",
+   "kind": "pdf",
+   "name": "Danh muc margin 04.09.2026 .pdf",
+   "url": "https://www.vietcap.com.vn/api/cms-api/uploads/froala/files/Danh%20muc%20margin%2004.09.2026%20.pdf",
+   "at": "2026-12-24T04:51:56.612Z"
+  },
+  {
+   "id": "KIS-ac140e23af73",
+   "broker": "KIS",
+   "kind": "pdf",
+   "name": "danh-mục-chứng-khoán-giao-dịch-ký-quỹ-20261201.pdf",
+   "url": "https://dms2stj3pztto.cloudfront.net/aowcy4mr/danh-m%E1%BB%A5c-ch%E1%BB%A9ng-kho%C3%A1n-giao-d%E1%BB%8Bch-k%C3%BD-qu%E1%BB%B9-20261201.pdf",
+   "at": "2026-12-24T04:51:56.612Z"
+  },
+  {
+   "id": "VBSE-ca51123e65cb",
+   "broker": "VBSE",
+   "kind": "pdf",
+   "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
+   "url": "https://www.vbse.vn/wp-content/uploads/2026/12/Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
+   "at": "2026-12-24T04:51:56.612Z"
+  },
+  {
+   "id": "VPS-2fa767f1b9e5",
+   "broker": "VPS",
+   "kind": "text",
+   "name": "VPS 11.2026",
+   "url": "https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-112026",
+   "at": "2026-12-24T04:51:56.612Z"
+  }
+ ],
+ "last": {
+  "at": "2026-12-24T04:51:56.612Z",
+  "brokers": {
+   "Vietcap": {
+    "ok": true,
+    "isNew": true,
+    "name": "Danh muc margin 04.09.2026 .pdf",
+    "notes": []
+   },
+   "KIS": {
+    "ok": true,
+    "isNew": true,
+    "name": "danh-mục-chứng-khoán-giao-dịch-ký-quỹ-20261201.pdf",
+    "notes": []
+   },
+   "VBSE": {
+    "ok": true,
+    "isNew": true,
+    "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
+    "notes": [
+     "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-baf/",
+     "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-gex/",
+     "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-dnp-va-svc/"
+    ]
+   },
+   "VPS": {
+    "ok": true,
+    "isNew": true,
+    "name": "VPS 11.2026",
+    "notes": []
+   }
+  }
+ }
+}
