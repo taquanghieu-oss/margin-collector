@@ -7,6 +7,12 @@ const SOURCES = {
   VBSE:    'https://www.vbse.vn/taxonomy-khach-hang-ca-nhan/danh-muc-ky-quy/',
   VPS:     'https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-{MMYYYY}',
   HSC:     'https://www.hsc.com.vn/vi/danh-sach-chung-khoan-duoc-phep-giao-dich',
+  'Mirae Asset': 'https://masvn.com/',
+  MBS:     'https://www.mbs.com.vn/ho-tro-tai-chinh/',
+  ACBS:    'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay',
+  FPTS:    'https://fpts.com.vn/ho-tro-khach-hang/dich-vu-tai-chinh/giao-dich-ky-quy/danh-muc-ky-quy/danh-muc-ky-quy/{YYYY}/',
+  Yuanta:  'https://yuanta.com.vn/category/danh-muc-ky-quy',
+  DNSE:    'https://www.dnse.com.vn/tin-tuc/danh-muc-giao-dich-ky-quy-{KY}',
 };
 
 async function open(page, url) {
@@ -31,7 +37,50 @@ async function pdfFromArticle(page, ctx, article, match) {
   return pdf(ctx, u);
 }
 
+// Lấy file PDF mới nhất theo ngày ghi trong tên file, ngay trên trang danh sách
+async function newestPdf(page, ctx, url, re, key) {
+  await open(page, url);
+  const hit = newest(await links(page), re, key);
+  if (!hit) throw new Error('Không thấy file danh mục trên ' + url);
+  return pdf(ctx, hit.u);
+}
+
 const ADAPTERS = {
+  async 'Mirae Asset'(page, ctx, src) {
+    await open(page, src);
+    const hit = newest(await links(page), /margin-trading-securities-list-(\d+)/, m => m[1].padStart(12, '0'));
+    if (!hit) throw new Error('Không thấy bài cập nhật danh mục');
+    await open(page, hit.u.replace('www.masvn.com', 'masvn.com'));
+    const files = (await page.content()).match(/attachment\/file\/[^"'\\<> ]*GDKQ[^"'\\<> ]*\.pdf/g);
+    if (!files) throw new Error('Bài viết không có file danh mục: ' + hit.u);
+    return pdf(ctx, new URL('/api/' + files.sort().pop(), hit.u).href);
+  },
+  MBS: (page, ctx, src) => newestPdf(page, ctx, src, /danh-muc-dvtc-ap-dung-tu-(\d{2})\.(\d{2})\.(\d{2})\.pdf/, m => m[3] + m[2] + m[1]),
+  ACBS: (page, ctx, src) => newestPdf(page, ctx, src, /final-room-(\d{6})\.pdf/, m => m[1]),
+  Yuanta: (page, ctx, src) => newestPdf(page, ctx, src, /ysvn_marginstock_(\d{8})[^/]*\.pdf/, m => m[1]),
+  async FPTS(page, ctx, src, now = new Date()) {
+    const re = /\/danh-muc-ky-quy-(\d{2})(\d{2})(\d{4})\.pdf/, key = m => m[3] + m[2] + m[1];
+    try { return await newestPdf(page, ctx, src.replace('{YYYY}', now.getFullYear()), re, key); }
+    catch (e) { return await newestPdf(page, ctx, src.replace('{YYYY}', now.getFullYear() - 1), re, key); }
+  },
+  async DNSE(page, ctx, src, now = new Date()) {
+    let last;
+    for (let back = 0; back < 4; back++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+      const tail = String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+      for (const ky of ['thang-' + tail, 'quy-' + tail]) {
+        try {
+          await open(page, src.replace('{KY}', ky));
+          const id = (await links(page)).map(u => u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)).find(Boolean);
+          if (!id) throw new Error('Bài không có file: ' + ky);
+          const out = await pdf(ctx, 'https://drive.google.com/uc?export=download&id=' + id[1]);
+          out.name = `DNSE ${tail}.pdf`;
+          return out;
+        } catch (e) { last = e; }
+      }
+    }
+    throw last;
+  },
   async Vietcap(page, ctx, src) {
     await open(page, src);
     const hit = newest(await links(page), /danh-muc-chung-khoan-duoc-phep-giao-dich-ky-quy-(\d{2})-(\d{2})-(\d{4})/, m => m[3] + m[2] + m[1]);
