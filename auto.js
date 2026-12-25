@@ -12,6 +12,18 @@
   const reissue = i => items.some(x => x !== i && x.broker === i.broker && x.name === i.name && x.at < i.at);
   const working = () => document.activeElement?.matches?.('input,textarea,select') || document.getElementById('markdownInput').value.trim();
 
+  // Đưa nội dung một danh mục vào ô đọc. Kho chỉ giữ markdown + vị trí chữ, không giữ PDF.
+  async function loadItem(item) {
+    const get = async ext => { const r = await fetch('files/' + encodeURIComponent(item.id + ext)); if (!r.ok) throw new Error('Không tải được dữ liệu (' + r.status + ')'); return r; };
+    const box = document.getElementById('markdownInput');
+    if (item.kind === 'md') {
+      const layer = await get('.vitri.gz').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()).catch(() => null);
+      if (layer) { usePdfText(unpackPdf(layer), item.name); return; }
+      box.value = await (await get('.md')).text(); lastPdfFilenameDate = extractDateFromFilename(item.name); // vẫn đọc được, chỉ thiếu lớp đối chiếu
+    } else if (item.kind === 'pdf') await handlePdfSelect({ target: { files: [new File([await (await get('')).blob()], item.name, { type: 'application/pdf' })], value: '' } });
+    else box.value = await (await get('')).text();
+  }
+
   async function importItem(item, force) {
     const msgs = [];
     const oc = window.confirm, oa = window.alert;
@@ -20,14 +32,11 @@
       window.alert = m => msgs.push(m);
     }
     try {
-      const res = await fetch('files/' + encodeURIComponent(item.id));
-      if (!res.ok) return { held: 'Không tải được file (' + res.status + ')' };
       document.getElementById('brokerSelect').value = item.broker;
       lastPdfFilenameDate = null;
       const box = document.getElementById('markdownInput');
       box.value = '';
-      if (item.kind === 'pdf') await handlePdfSelect({ target: { files: [new File([await res.blob()], item.name, { type: 'application/pdf' })], value: '' } });
-      else box.value = await res.text();
+      await loadItem(item);
       const stocks = box.value ? extractSmartColumns(box.value, item.broker) : [];
       if (msgs.length) return { held: msgs.join(' ') };
       if (!stocks.length) return { held: 'Không đọc được mã nào' };
@@ -63,13 +72,10 @@
   }
   // Parser vừa được sửa: đọc lại file đã nạp, chỉ thay bản cùng ngày nếu kết quả khác
   async function reread(item) {
-    const res = await fetch('files/' + encodeURIComponent(item.id));
-    if (!res.ok) return false;
     const box = document.getElementById('markdownInput');
     try {
       lastPdfFilenameDate = null;
-      if (item.kind === 'pdf') await handlePdfSelect({ target: { files: [new File([await res.blob()], item.name, { type: 'application/pdf' })], value: '' } });
-      else box.value = await res.text();
+      await loadItem(item);
       const text = box.value, stocks = extractSmartColumns(text, item.broker), date = extractDocDate(text) || lastPdfFilenameDate;
       const data = getData(), v = (data[item.broker] || []).find(x => x.date === date);
       if (v && stocks.length && reissue(item)) { if (!v.reissued || JSON.stringify(v.stocks) !== JSON.stringify(stocks)) replaceVersion(item.broker, date, stocks, buildCheck(text.trim(), stocks)); return true; }

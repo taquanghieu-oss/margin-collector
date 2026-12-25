@@ -223,6 +223,22 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
         }
 
+        // Từ lớp chữ của PDF -> markdown + dòng/cột theo vị trí. Dùng chung cho PDF chọn tay và bản đã lưu trong kho.
+        function usePdfText(pages, name) {
+            const markdown = enhanceMarkdownFromPdf(pages.map(tc => tc.items.map(item => item.str).join(' ') + '\n\n').join(''));
+            document.getElementById('markdownInput').value = markdown;
+            lastPdfRead = { text: markdown.trim(), rows: readByPosition(pages) };
+            lastPdfFilenameDate = extractDateFromFilename(name);
+            return markdown;
+        }
+        // Dạng lưu gọn của lớp chữ: mỗi trang là danh sách [chữ, x, y, rộng, cao]
+        async function packPdf(data) {
+            ensurePdfWorker();
+            const pdf = await pdfjsLib.getDocument({ data }).promise, out = [], r = n => Math.round(n * 100) / 100;
+            for (let i = 1; i <= pdf.numPages; i++) out.push((await (await pdf.getPage(i)).getTextContent()).items.map(t => [t.str, r(t.transform[4]), r(t.transform[5]), r(t.width), r(Math.abs(t.transform[3]) || t.height || 8)]));
+            return out;
+        }
+        const unpackPdf = l => l.map(p => ({ items: p.map(([str, x, y, w, h]) => ({ str, transform: [h, 0, 0, h, x, y], width: w, height: h })) }));
         async function handlePdfSelect(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -249,12 +265,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
                 const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1).then(p => p.getTextContent())));
-                const fullText = pages.map(tc => tc.items.map(item => item.str).join(' ') + '\n\n').join('');
-
-                const markdown = enhanceMarkdownFromPdf(fullText);
-                document.getElementById('markdownInput').value = markdown;
-                lastPdfRead = { text: markdown.trim(), rows: readByPosition(pages) };
-                lastPdfFilenameDate = extractDateFromFilename(file.name);
+                const markdown = usePdfText(pages, file.name);
                 const box = document.getElementById('brokerSelect');
                 const guess = guessBrokerFromFile(file.name, markdown);
                 if (!box.value.trim() && guess) box.value = guess;
@@ -1627,7 +1638,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 
 
         // ===== TIỆN ÍCH V11 =====
-        const PARSER_VERSION = 13; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const PARSER_VERSION = 14; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
