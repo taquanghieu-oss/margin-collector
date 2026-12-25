@@ -5,7 +5,7 @@ const { ADAPTERS, SOURCES } = require('./adapters');
 // GitHub (máy chủ nước ngoài) bị chặn ở một số trang -> chỉ chạy các trang vào được
 const ENABLED = ['Vietcap', 'KIS', 'VBSE', 'VPS', 'Mirae Asset', 'MBS', 'FPTS', 'Yuanta', 'DNSE', 'Kafi', 'KBSV', 'LPBS', 'VikkiBankS', 'EVS'];
 const sources = process.env.SOURCES_FILE ? require(path.resolve(process.env.SOURCES_FILE)) : Object.fromEntries(ENABLED.map(b => [b, SOURCES[b]]));
-const FILES = 'data/files/', AT_ONCE = 4; // số website mở cùng lúc; mỗi website vẫn chỉ mở một lần
+const FILES = 'data/files/', AT_ONCE = 4, LIMIT = +process.env.LIMIT || 90; // số website mở cùng lúc; mỗi website vẫn chỉ mở một lần
 
 (async () => {
   fs.mkdirSync(FILES, { recursive: true });
@@ -36,9 +36,11 @@ const FILES = 'data/files/', AT_ONCE = 4; // số website mở cùng lúc; mỗi
 
   async function visit(broker) {
     const ctx = await browser.newContext({ locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
-    try { return { r: await ADAPTERS[broker](await ctx.newPage(), ctx, sources[broker]) }; }
-    catch (e) { return { error: e.message.split('\n')[0] }; }
-    finally { await ctx.close(); }
+    let timer; // một trang treo không được giữ chân cả lượt quét
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(Object.assign(new Error('Trang không trả lời sau ' + LIMIT + ' giây'), { late: true })), LIMIT * 1000); });
+    try { return { r: await Promise.race([ADAPTERS[broker](await ctx.newPage(), ctx, sources[broker]), late]) }; }
+    catch (e) { return { error: e.message.split('\n')[0], late: e.late }; }
+    finally { clearTimeout(timer); await ctx.close(); }
   }
   async function visitAll(list) {
     const out = {}, queue = [...list];
@@ -46,8 +48,8 @@ const FILES = 'data/files/', AT_ONCE = 4; // số website mở cùng lúc; mỗi
     return out;
   }
   const names = Object.keys(sources), got = await visitAll(names);
-  // Lỗi mạng thoáng qua: thử lại đúng một lần. Trang từ chối (4xx) thì không thử lại.
-  const again = names.filter(b => got[b].error && !/lỗi 4\d\d/.test(got[b].error));
+  // Lỗi mạng thoáng qua: thử lại đúng một lần. Trang từ chối (4xx) hoặc treo thì để lượt quét sau.
+  const again = names.filter(b => got[b].error && !got[b].late && !/lỗi 4\d\d/.test(got[b].error));
   if (again.length) Object.assign(got, await visitAll(again));
 
   for (const broker of names) {
