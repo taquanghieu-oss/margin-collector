@@ -54,9 +54,9 @@ async function newestPdf(page, ctx, url, re, key) {
 // Bảng đăng thẳng trên web: lấy các dòng có số thứ tự + ngày áp dụng
 async function webTable(page, src, broker, dateRe) {
   await open(page, src);
-  await page.waitForFunction(() => document.querySelectorAll('table tr').length > 50, null, { timeout: 45000 });
-  const r = await page.evaluate(() => ({
-    rows: [...document.querySelectorAll('table tr')].map(tr => [...tr.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim())).filter(c => /^\d+$/.test(c[0]) && /^[A-Z][A-Z0-9]{2,9}$/.test(c[1] || '')),
+  // đọc từ mã nguồn trang: khi hiển thị, có trang chia bảng thành nhiều phần nhỏ
+  const r = await page.evaluate(async () => ({
+    rows: [...new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html').querySelectorAll('table tr')].map(tr => [...tr.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim())).filter(c => /^\d+$/.test(c[0]) && /^[A-Z][A-Z0-9]{2,9}$/.test(c[1] || '')),
     text: document.body.innerText,
   }));
   const last = r.rows.length && +r.rows[r.rows.length - 1][0];
