@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { chromium } = require('playwright');
 const { ADAPTERS, SOURCES } = require('./adapters');
 // GitHub (máy chủ nước ngoài) bị chặn ở một số trang -> chỉ chạy các trang vào được
-const ENABLED = ['Vietcap', 'KIS', 'VBSE', 'VPS', 'Mirae Asset', 'MBS', 'FPTS', 'Yuanta', 'DNSE', 'Kafi'];
+const ENABLED = ['Vietcap', 'KIS', 'VBSE', 'VPS', 'Mirae Asset', 'MBS', 'FPTS', 'Yuanta', 'DNSE', 'Kafi', 'KBSV', 'LPBS', 'VikkiBankS', 'EVS'];
 const sources = process.env.SOURCES_FILE ? require(path.resolve(process.env.SOURCES_FILE)) : Object.fromEntries(ENABLED.map(b => [b, SOURCES[b]]));
 
 (async () => {

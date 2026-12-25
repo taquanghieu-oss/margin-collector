@@ -114,7 +114,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         <div id="pdfConvertStatus" style="margin-top:8px;font-size:13px"></div></div>
       <h3>Công ty chứng khoán</h3>
       <input type="text" id="brokerSelect" list="brokerSuggestions" placeholder="Để trống nếu nạp PDF, tool sẽ thử tự nhận ra">
-      <datalist id="brokerSuggestions"><option value="SSI"><option value="VPBankS"><option value="Yuanta"><option value="Mirae Asset"><option value="KIS"><option value="MBS"><option value="VNDIRECT"><option value="TCBS"><option value="FPTS"><option value="Kafi"><option value="ACBS"><option value="VBSE"><option value="Vietcap"><option value="HSC"><option value="VPS"><option value="DNSE"></datalist>
+      <datalist id="brokerSuggestions"><option value="SSI"><option value="VPBankS"><option value="Yuanta"><option value="Mirae Asset"><option value="KIS"><option value="MBS"><option value="VNDIRECT"><option value="TCBS"><option value="FPTS"><option value="Kafi"><option value="ACBS"><option value="VBSE"><option value="Vietcap"><option value="HSC"><option value="VPS"><option value="DNSE"><option value="KBSV"><option value="VIX"><option value="LPBS"><option value="VikkiBankS"><option value="EVS"></datalist>
       <h3>Nội dung (tự điền khi chọn PDF, hoặc dán từ Excel, web)</h3>
       <textarea id="markdownInput"></textarea>
       <div class="row"><button onclick="parseMarkdown()">Đọc và lưu</button><button class="btn-secondary" onclick="debugParse()">Kiểm tra lỗi đọc</button></div>
@@ -290,7 +290,12 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             { label: 'VPS', names: ['VPS'] },
             { label: 'HSC', names: ['HSC'] },
             { label: 'Yuanta', names: ['Yuanta'] },
-            { label: 'DNSE', names: ['DNSE'] }
+            { label: 'DNSE', names: ['DNSE'] },
+            { label: 'KBSV', names: ['KBSV'] },
+            { label: 'VIX', names: ['VIX'] },
+            { label: 'LPBS', names: ['LPBS'] },
+            { label: 'VikkiBankS', names: ['VikkiBankS'] },
+            { label: 'EVS', names: ['EVS'] }
         ];
 
         // ===== STORAGE (with fallback for file:// protocol) =====
@@ -528,7 +533,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 
         // Nhận công ty từ tên file trước, rồi tới nội dung. Không chắc thì để trống.
         function guessBrokerFromFile(name, text) {
-            const byName = [[/ysvn|yuanta/i, 'Yuanta'], [/danhmucgdkqcapnhatwebsite|mirae|masvn/i, 'Mirae Asset'], [/danh-muc-dvtc|mbs/i, 'MBS'], [/kafi/i, 'Kafi'], [/dnse/i, 'DNSE'], [/fpts|danh-muc-ky-quy-\d{8}/i, 'FPTS'], [/final-room|acbs/i, 'ACBS'], [/vietcap|danh muc margin \d/i, 'Vietcap'], [/vpbank/i, 'VPBankS'], [/^ky-quy-ap-dung|vndirect/i, 'VNDIRECT'], [/vbse/i, 'VBSE'], [/kis/i, 'KIS']];
+            const byName = [[/vix_danhmuc|^vix /i, 'VIX'], [/kbsv/i, 'KBSV'], [/vikki|vkbs|web_danh_muc_ap_dung/i, 'VikkiBankS'], [/lpbs|\d{6} _ danh muc gdkq/i, 'LPBS'], [/ysvn|yuanta/i, 'Yuanta'], [/danhmucgdkqcapnhatwebsite|mirae|masvn/i, 'Mirae Asset'], [/danh-muc-dvtc|mbs/i, 'MBS'], [/kafi/i, 'Kafi'], [/dnse/i, 'DNSE'], [/fpts|danh-muc-ky-quy-\d{8}/i, 'FPTS'], [/final-room|acbs/i, 'ACBS'], [/vietcap|danh muc margin \d/i, 'Vietcap'], [/vpbank/i, 'VPBankS'], [/^ky-quy-ap-dung|vndirect/i, 'VNDIRECT'], [/vbse/i, 'VBSE'], [/kis/i, 'KIS']];
             return byName.find(([re]) => re.test(name))?.[1] || guessBrokerFromMarkdown(text);
         }
 
@@ -1111,7 +1116,31 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             return parseMarginRatioRows(text, /(?:^|\s)(\d{1,4})\s+([A-Z][A-Z0-9]{2,9})\s+.+?\s+(?:HSX|HOSE|HNX|HASTC|UPCOM)\s+(?:CP|CCQ)\s+(\d{1,3})\s?%\s+\d{1,3}\s?%/g, 'HSC');
         }
 
+        // ===== KBSV, EVS, VIX, VikkiBankS, LPBS =====
+        // cho vay = nhóm số thứ 'g' trong biểu thức
+        function parseSimpleRows(text, re, g) {
+            const out = [], seen = new Set(), src = cleanForParse(text); let m;
+            while ((m = re.exec(src)) !== null) if (!seen.has(m[1])) { seen.add(m[1]); out.push(makeStock(m[1], m[g] + '%', '', '', '')); }
+            return out;
+        }
+        const parseKBSV = t => parseSimpleRows(t, /(?:^|\s)\d{1,4}\s+((?!STT\b|HOSE\b|HSX\b|HNX\b|UPCOM\b)[A-Z][A-Z0-9]{2,9})\s+(?=\S*\p{L}).+?\s+(\d{1,3})\s?%(?=\s|$)/gu, 2);
+        const parseEVS = t => parseSimpleRows(t, /(?:^|\s)\d{1,4}\s+((?!STT\b|HOSE\b|HSX\b|HNX\b|UPCOM\b)[A-Z][A-Z0-9]{2,9})\s+(?:HSX|HOSE|HNX|UPCOM)\s+(\d{1,3})\s?%\s+\d{1,3}\s?%/g, 2);
+        const parseVIX = t => parseSimpleRows(t, /(?:^|\s)\d{1,4}\s+((?!STT\b|HOSE\b|HSX\b|HNX\b|UPCOM\b)[A-Z][A-Z0-9]{2,9})\s+\S.*?\s+(?:HSX|HOSE|HNX|UPCOM)\s+(\d{1,3})\s?%/g, 2);
+        const parseVikki = t => parseSimpleRows(t, /(?:^|\s)\d{1,4}\s+((?!STT\b|HOSE\b|HSX\b|HNX\b|UPCOM\b)[A-Z][A-Z0-9]{2,9})\s+\S.*?\s+(?:HSX|HOSE|HNX|UPCOM)\s+\d{1,3}\s?%\s+(\d{1,3})\s?%/g, 2);
+        // LPBS: "STT Mã Sàn Tên  ký quỹ  cho vay", số không có dấu % -> lấy cặp số có tổng 100 trong từng dòng
+        function parseLPBS(text) {
+            const src = cleanForParse(text), rows = [...src.matchAll(/(?:^|\s)\d{1,4}\s+((?!STT\b|HOSE\b|HSX\b|HNX\b|UPCOM\b)[A-Z][A-Z0-9]{2,9})\s+(?:HSX|HOSE|HNX|UPCOM)(?=\s)/g)], out = [], seen = new Set();
+            rows.forEach((r, i) => {
+                const seg = src.slice(r.index + r[0].length, rows[i + 1]?.index ?? src.length);
+                const pair = [...seg.matchAll(/(?<=\s)(?=(\d{1,3})\s?%?\s+(\d{1,3})(?:\s?%)?(?:\s|$))/g)].find(m => +m[1] + +m[2] === 100);
+                if (seen.has(r[1])) return; seen.add(r[1]);
+                out.push(makeStock(r[1], pair ? pair[2] + '%' : '', '', '', ''));
+            });
+            return out;
+        }
+
         const BROKER_PARSERS = {
+            'kbsv': parseKBSV, 'evs': parseEVS, 'vix': parseVIX, 'vikkibanks': parseVikki, 'lpbs': parseLPBS,
             'vps':          parseVPS,
             'hsc':          parseHSC,
             'vietcap':      parseVietcap,
@@ -1466,27 +1495,41 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         // Vì vậy ngắt trang, tên công ty có số, chữ số bị tách... không làm hai bộ đọc sai giống nhau.
         let lastPdfRead = null; // { text, rows }
         function readByPosition(pages) {
-            const rows = [], numbers = (t, x0) => t.map(c => ({ v: c.s.replace(/\s+/g, ''), x: (c.x + c.r) / 2 - x0 })).filter(c => /^(\d{1,3}%?|\d{1,3}([.,]\d{3})+)$/.test(c.v));
+            // ô dính nhiều chữ ("HOSE 60% 40%"): tách riêng các số có dấu %, ước vị trí theo độ dài chữ
+            const split = c => /^[\d\s.,%]+$/.test(c.s) && !/%\s*\d/.test(c.s) ? [c] : [...c.s.matchAll(/(?<=\s|^)\d{1,3}\s?%/g)].map(m => { const w = (c.r - c.x) / c.s.length, x = c.x + m.index * w; return { s: m[0], x, r: x + m[0].length * w }; });
+            const rows = [], numbers = (t, x0) => t.flatMap(split).map(c => ({ v: c.s.replace(/\s+/g, ''), x: (c.x + c.r) / 2 - x0 })).filter(c => /^(\d{1,3}%?|\d{1,3}([.,]\d{3})+)$/.test(c.v));
             pages.forEach(tc => {
                 const it = tc.items.filter(i => i.str.trim()).map(i => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5], r: i.transform[4] + i.width, h: Math.abs(i.transform[3]) || i.height || 8 }));
                 const lines = [];
                 it.sort((a, b) => b.y - a.y).forEach(t => { const l = lines[lines.length - 1]; if (l && Math.abs(l.y - t.y) < 2.5) l.t.push(t); else lines.push({ y: t.y, t: [t] }); });
-                const free = [], bare = []; // dòng không có mã; dòng có mã nhưng số nằm lệch sang dòng sát bên
+                const heads = [], free = [], bare = []; // dòng không có mã; dòng có mã nhưng số nằm lệch sang dòng sát bên
                 lines.forEach(l => {
                     // nối các mảnh chữ dính sát nhau (đổi phông giữa chừng, số bị tách)
                     const t = l.t.sort((a, b) => a.x - b.x).reduce((o, c) => { const p = o[o.length - 1]; if (p && c.x - p.r < p.h * 0.18 && !(/^\d/.test(c.s) && /\p{L}$/u.test(p.s))) { p.s += c.s; p.r = c.r; } else o.push({ ...c }); return o; }, []);
                     const at = []; // vị trí các cặp "STT, Mã" (có trang in 2 bảng cạnh nhau)
                     for (let i = 0; i < t.length; i++) {
-                        if (/^\d{1,4}$/.test(t[i].s) && t[i + 1] && /^(?:[A-Z][A-Z0-9]{2}|E1VFVN30|FU[A-Z0-9]{5,6})$/.test(t[i + 1].s)) at.push([i, +t[i].s, t[i + 1].s, i + 2]);
-                        else { const m = t[i].s.match(/^(\d{1,4})\s+((?:[A-Z][A-Z0-9]{2}|E1VFVN30|FU[A-Z0-9]{5,6}))$/); if (m) at.push([i, +m[1], m[2], i + 1]); }
+                        if (/^\d{1,4}$/.test(t[i].s) && t[i + 1] && /^(?!STT|HSX|HNX)(?:[A-Z][A-Z0-9]{2}|E1VFVN30|FU[A-Z0-9]{5,6})(?=\s|$)/.test(t[i + 1].s)) at.push([i, +t[i].s, t[i + 1].s.split(/\s/)[0], i + 2, t[i + 1]]);
+                        else { const m = t[i].s.match(/^(\d{1,4})\s+((?!STT|HSX|HNX)(?:[A-Z][A-Z0-9]{2}|E1VFVN30|FU[A-Z0-9]{5,6}))(?=\s|$)/); if (m) at.push([i, +m[1], m[2], i + 1, t[i]]); }
                     }
                     if (!at.length) free.push({ y: l.y, t });
-                    at.forEach(([i, stt, code, from], k) => {
-                        const x0 = t[i].x, row = { stt, code, cells: numbers(t.slice(from, at[k + 1]?.[0] ?? t.length), x0) };
+                    at.forEach(([i, stt, code, from, own], k) => {
+                        heads.push({ code, sx: t[i].x, cx: own.x });
+                        const x0 = t[i].x, row = { stt, code, cells: numbers([...(/%/.test(own.s) ? [own] : []), ...t.slice(from, at[k + 1]?.[0] ?? t.length)], x0) };
                         rows.push(row);
                         if (!row.cells.length) bare.push([row, l.y, x0]);
                     });
                 });
+                // mã nằm lệch dòng với số thứ tự (ô nhiều dòng chữ): ghép theo cột đã biết của trang
+                const mid = l => l.sort((p, q) => p - q)[l.length >> 1];
+                if (heads.length >= 5) {
+                    const cx = mid(heads.map(h => h.cx)), sx = mid(heads.map(h => h.sx)), got = new Set(heads.map(h => h.code));
+                    it.filter(c => Math.abs(c.x - cx) < 12).forEach(c => {
+                        const m = c.s.match(/^(?!STT|HSX|HNX)([A-Z][A-Z0-9]{2})(?=\s|$)/); if (!m || got.has(m[1])) return;
+                        const n = it.filter(q => /^\d{1,4}$/.test(q.s) && Math.abs(q.x - sx) < 14 && Math.abs(q.y - c.y) < 9).sort((p, q) => Math.abs(p.y - c.y) - Math.abs(q.y - c.y))[0]; if (!n) return;
+                        got.add(m[1]);
+                        rows.push({ stt: +n.s, code: m[1], cells: numbers(it.filter(q => q !== n && q.x > c.x && Math.abs(q.y - n.y) < 6), n.x) });
+                    });
+                }
                 bare.forEach(([row, y, x0]) => free.filter(f => Math.abs(f.y - y) < 9).forEach(f => row.cells.push(...numbers(f.t, x0))));
             });
             return rows;
@@ -1534,7 +1577,8 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             VPBankS: 'https://www.vpbanks.com.vn/quan-he-co-dong?category=danh-muc-ky-quy',
             TCBS: 'https://www.tcbs.com.vn/ca-nhan/co-phieu-istock/vay-ky-quy-margin/han-muc-vay-ky-quy/',
             HSC: 'https://www.hsc.com.vn/vi/danh-sach-chung-khoan-duoc-phep-giao-dich',
-            ACBS: 'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay'
+            ACBS: 'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay',
+            VIX: 'https://vixs.vn/ho-tro/danh-sach-ky-quy'
         };
         const KINDS = { add: ['Thêm mã', 'ok'], rm: ['Loại mã', 'bad'], loan: ['Tỷ lệ cho vay', 'warn'], price: ['Giá chặn', 'warn'], other: ['Khác', 'warn'] };
         let chgKind = 'all', chgLimit = 100;
