@@ -29,7 +29,8 @@ button{font:inherit;background:var(--blue);color:#fff;border:0;border-radius:6px
 button:hover{filter:brightness(1.12)}button:disabled{opacity:.55;cursor:wait}
 button:focus-visible,input:focus-visible,textarea:focus-visible,tr:focus-visible{outline:3px solid #7fa2f5;outline-offset:1px}
 .btn-secondary{background:#e6eaf3;color:var(--ink)}.btn-danger{background:var(--downbg);color:var(--down)}
-textarea,input[type=text],input[type=search]{font:inherit;width:100%;max-width:620px;padding:9px 11px;border:1px solid #c3cbdc;border-radius:6px;background:#fff;color:inherit}
+textarea,select,input[type=date],input[type=text],input[type=search]{font:inherit;width:100%;max-width:620px;padding:9px 11px;border:1px solid #c3cbdc;border-radius:6px;background:#fff;color:inherit}
+select,input[type=date]{width:auto}.small{padding:2px 8px;font-size:12px}
 textarea{min-height:170px;resize:vertical;margin-bottom:10px;display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .alert{padding:10px 12px;border-radius:6px;margin-bottom:10px}
@@ -62,6 +63,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
   <div class="brand"><h1>Margin Lending Tracker</h1><div id="autoBar"></div></div>
   <div class="tabs">
     <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Tổng quan</button>
+    <button class="tab-btn" data-tab="changes" onclick="switchTab('changes')">Thay đổi mới nhất</button>
     <button class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">Danh mục</button>
     <button class="tab-btn" data-tab="search" onclick="switchTab('search')">Tìm và so sánh mã</button>
     <button class="tab-btn" data-tab="export" onclick="switchTab('export')">Xuất Excel</button>
@@ -74,6 +76,19 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
     <div class="card"><h2 id="noticeTitle">Cần chú ý</h2><ul id="notices"></ul></div>
     <div class="card"><h2>Danh mục đang lưu</h2><p class="hint">Bấm vào một công ty để xem chi tiết. Số thay đổi là so với bản liền trước.</p><div class="scroll" id="overviewTable"></div></div>
     <div class="card" id="hotCard" hidden><h2>Mã được nhiều công ty cùng thay đổi</h2><div id="hot"></div></div>
+  </div>
+  <div id="changes" class="content">
+    <div class="card"><h2>Thay đổi danh mục mới nhất</h2>
+      <p class="hint">Tool tự so sánh các bản danh mục gốc của từng công ty. Ngày là ngày áp dụng của danh mục.</p>
+      <div class="row"><select id="chgBroker" aria-label="Công ty"></select><input type="search" id="chgText" placeholder="Lọc theo mã" aria-label="Lọc theo mã" style="max-width:160px"></div>
+      <div class="chips" id="chgKinds"></div>
+      <div class="scroll" id="chgTable"></div>
+      <button class="btn-secondary" id="chgMore" style="margin-top:12px" hidden></button>
+      <p class="hint" id="chgNote" style="margin:12px 0 0"></p></div>
+    <div class="card"><h2>Công ty cần kiểm tra tay</h2>
+      <p class="hint">Trang của các công ty này tool chưa tự lấy được. Xem <a href="https://reviewchungkhoan.com/margin/" target="_blank" rel="noopener">thay đổi mới nhất trên reviewchungkhoan</a> để biết có gì mới, rồi nạp danh mục gốc ở tab "Nạp file, sao lưu".</p>
+      <div class="scroll"><table><thead><tr><th>Công ty</th><th>Bản đang lưu</th><th>Tình trạng</th><th>Nguồn gốc</th></tr></thead><tbody id="handList"></tbody></table></div>
+    </div>
   </div>
   <div id="catalog" class="content"><div class="card">
     <div class="chips" id="catalogSelector"></div><div id="catalogContent"></div>
@@ -334,6 +349,19 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             catch (e) { historyFallback = h; }
         }
         function recordHistory(broker, version) {
+            const h0 = getHistory(), later = new Set();
+            Object.values(h0).forEach(a => a.forEach(e => { if (e.b === broker && e.d > version.date) later.add(e.d); }));
+            if (!later.size) return recordHistoryStep(broker, version);
+            const snaps = [...later].sort().map(d => ({ date: d, stocks: Object.entries(h0).map(([c, a]) => {
+                const e = a.filter(x => x.b === broker && x.d <= d).sort((x, y) => x.d.localeCompare(y.d)).pop();
+                return e && !e.rm ? { 'Mã CK': c, 'Tỷ lệ cho vay': e.l, 'Giá chặn': e.p, 'Tỷ lệ TSBĐ': e.t, 'Quyền CK': e.q } : null;
+            }).filter(Boolean) }));
+            Object.keys(h0).forEach(c => { h0[c] = h0[c].filter(e => !(e.b === broker && e.d > version.date)); if (!h0[c].length) delete h0[c]; });
+            saveHistory(h0);
+            recordHistoryStep(broker, version);
+            snaps.forEach(v => recordHistoryStep(broker, v));
+        }
+        function recordHistoryStep(broker, version) {
             const h = getHistory();
             const date = version.date;
             Object.keys(h).forEach(code => {
@@ -1498,6 +1526,62 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         }
         // Hai lớp kiểm: 2 = hai bộ đọc khớp nhau, 1 = chỉ khớp số thứ tự, 0 = chưa kiểm được
         const checkLevel = v => v.check?.cross ? 2 : v.check?.max ? 1 : 0;
+        // ===== TAB THAY ĐỔI MỚI NHẤT =====
+        // Tự so sánh các bản danh mục gốc.
+        const HAND = {
+            SSI: 'https://www.ssi.com.vn/khach-hang-ca-nhan/giao-dich-ky-quy',
+            VNDIRECT: 'https://www.vndirect.com.vn/dich-vu-chung-khoan/san-pham-dich-vu/margin/danh-muc-ky-quy/',
+            VPBankS: 'https://www.vpbanks.com.vn/quan-he-co-dong?category=danh-muc-ky-quy',
+            TCBS: 'https://www.tcbs.com.vn/ca-nhan/co-phieu-istock/vay-ky-quy-margin/han-muc-vay-ky-quy/',
+            HSC: 'https://www.hsc.com.vn/vi/danh-sach-chung-khoan-duoc-phep-giao-dich',
+            ACBS: 'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay'
+        };
+        const KINDS = { add: ['Thêm mã', 'ok'], rm: ['Loại mã', 'bad'], loan: ['Tỷ lệ cho vay', 'warn'], price: ['Giá chặn', 'warn'], other: ['Khác', 'warn'] };
+        let chgKind = 'all', chgLimit = 100;
+        const fromTo = (a, b) => `${esc(a || 'trống')} → <strong>${esc(b || 'trống')}</strong>${changeArrow(a, b)}`;
+
+        function collectChanges() {
+            const h = getHistory(), first = {}, out = [];
+            Object.values(h).forEach(a => a.forEach(e => { if (!first[e.b] || e.d < first[e.b]) first[e.b] = e.d; }));
+            Object.entries(h).forEach(([c, a]) => {
+                const by = {}; a.forEach(e => (by[e.b] = by[e.b] || []).push(e));
+                Object.entries(by).forEach(([b, l]) => {
+                    l.sort((x, y) => String(x.d).localeCompare(String(y.d)));
+                    l.forEach((e, i) => {
+                        const p = l[i - 1], row = (k, t) => out.push({ d: e.d, b, c, k: [].concat(k), t });
+                        if (!p) { if (!e.rm && e.d > first[b]) row('add', `Cho vay ${esc(e.l || 'trống')}${e.p ? ', giá chặn ' + esc(e.p) : ''}`); return; }
+                        if (e.rm) { if (!p.rm) row('rm', `Trước đó cho vay ${esc(p.l || 'trống')}`); return; }
+                        if (p.rm) return row('add', `Thêm lại, cho vay ${esc(e.l || 'trống')}${e.p ? ', giá chặn ' + esc(e.p) : ''}`);
+                        const ch = [['l', 'loan', 'Cho vay'], ['p', 'price', 'Giá chặn'], ['t', 'other', 'TSBĐ'], ['q', 'other', 'Quyền']].filter(([f]) => (p[f] || '') !== (e[f] || ''));
+                        if (ch.length) row(ch.map(x => x[1]), ch.map(([f, , n]) => `${n}: ${fromTo(p[f], e[f])}`).join('<br>'));
+                    });
+                });
+            });
+            return out.sort((x, y) => String(y.d).localeCompare(String(x.d)) || x.b.localeCompare(y.b) || x.c.localeCompare(y.c));
+        }
+
+        function renderChanges() {
+            const all = collectChanges(), data = getData(), sel = document.getElementById('chgBroker'), was = sel.value, q = document.getElementById('chgText').value.toUpperCase().trim();
+            const names = [...new Set(all.map(x => x.b))].sort((a, b) => a.localeCompare(b));
+            sel.innerHTML = '<option value="">Mọi công ty</option>' + names.map(b => `<option${b === was ? ' selected' : ''}>${esc(b)}</option>`).join('');
+            const base = all.filter(x => (!sel.value || x.b === sel.value) && x.c.includes(q)), n = k => base.filter(x => x.k.includes(k)).length;
+            document.getElementById('chgKinds').innerHTML = [['all', 'Tất cả', base.length], ...Object.entries(KINDS).map(([k, v]) => [k, v[0], n(k)])].filter(([k, , c]) => c || k === 'all' || k === chgKind)
+                .map(([k, t, c]) => `<button data-kind="${k}" class="${k === chgKind ? 'on' : ''}">${t} (${c})</button>`).join('');
+            const list = base.filter(x => chgKind === 'all' || x.k.includes(chgKind)), shown = list.slice(0, chgLimit);
+            document.getElementById('chgTable').innerHTML = shown.length ? `<table><thead><tr><th>Ngày</th><th>Mã</th><th>Công ty</th><th>Loại</th><th>Nội dung</th></tr></thead><tbody>${shown.map(x => `<tr class="go" tabindex="0" data-code="${esc(x.c)}"><td style="white-space:nowrap">${viDate(x.d)}</td><td><strong>${esc(x.c)}</strong></td><td>${esc(x.b)}</td><td>${x.k.filter((k, i, a) => a.indexOf(k) === i).map(k => `<span class="pill ${KINDS[k][1]}">${KINDS[k][0]}</span>`).join(' ')}</td><td>${x.t}</td></tr>`).join('')}</tbody></table>` : `<p class="mute">${all.length ? 'Không có thay đổi nào khớp bộ lọc.' : 'Chưa ghi nhận thay đổi nào.'}</p>`;
+            const more = document.getElementById('chgMore'); more.hidden = list.length <= shown.length; more.textContent = `Xem thêm (còn ${list.length - shown.length})`;
+            const vers = {}; Object.values(getHistory()).forEach(a => a.forEach(e => (vers[e.b] = vers[e.b] || new Set()).add(e.d)));
+            const single = Object.keys(data).filter(b => data[b].length < 2 && (vers[b]?.size || 0) < 2);
+            document.getElementById('chgNote').textContent = single.length ? `Mới có một bản nên chưa so sánh được: ${single.sort().join(', ')}. Khi có bản mới, thay đổi sẽ tự hiện ở đây.` : '';
+            const key = b => Object.keys(data).find(k => normalizeBrokerAlias(k) === normalizeBrokerAlias(b));
+            document.getElementById('handList').innerHTML = Object.entries(HAND).map(([b, u]) => {
+                const k = key(b), v = k && latestOf(data[k])[0], age = v && ageDays(v.confirmed || v.date);
+                return `<tr><td><strong>${esc(b)}</strong></td><td>${v ? viDate(v.confirmed || v.date) : '<span class="mute">Chưa nạp</span>'}</td><td>${!v ? '<span class="pill warn">Cần nạp</span>' : age > 31 ? `<span class="pill warn">Cũ ${age} ngày</span>` : '<span class="pill ok">Trong 31 ngày</span>'}</td><td><a href="${esc(u)}" target="_blank" rel="noopener">Mở trang danh mục</a></td></tr>`;
+            }).join('');
+        }
+
+
+
         // ===== TIỆN ÍCH V11 =====
         const PARSER_VERSION = 12; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
@@ -1588,6 +1672,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             const rd = document.getElementById('ready'); rd.hidden = !names.length; rd.className = 'alert ' + (bad.length ? 'alert-error' : wait.length ? 'alert-warn' : 'alert-success');
             rd.textContent = (bad.length ? `Chưa nên dùng báo cáo: ${bad.join(', ')}. ${names.length - bad.length} công ty còn lại đã qua kiểm tra.` : `Cả ${names.length} công ty đã qua kiểm tra: ${names.filter(b => checkLevel(latestOf(data[b])[0]) === 2).length} khớp giữa hai cách đọc PDF, còn lại đủ số thứ tự.`) + (wait.length ? ` ${wait.join(', ')} đang có bản mới hơn chờ bạn duyệt.` : '');
             const many = Object.entries(hot).filter(([, a]) => a.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 15);
+            if (document.getElementById('changes').classList.contains('active')) renderChanges();
             document.getElementById('hotCard').hidden = !many.length;
             document.getElementById('hot').innerHTML = many.map(([c, a]) => `<div class="row"><button class="btn-secondary" data-code="${esc(c)}">${esc(c)}</button>${a.map(([b, s]) => `<span class="${s === '+' ? 'up' : s === '−' ? 'down' : ''}">${esc(b)}: ${s === '+' ? 'thêm' : s === '−' ? 'bớt' : 'đổi'}</span>`).join(' ')}</div>`).join('');
         }
@@ -1669,19 +1754,23 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             document.querySelectorAll('.tab-btn').forEach(e => e.classList.toggle('active', e.dataset.tab === name));
             if (name === 'overview' || name === 'catalog') loadCatalog();
             if (name === 'catalog' && !currentBroker) { const b = Object.keys(getData())[0]; if (b) showCatalog(b); }
+            if (name === 'changes') renderChanges();
             if (name === 'search') { searchStock(); document.getElementById('searchInput').focus(); }
         }
         document.addEventListener('click', e => {
-            const t = e.target.closest('[data-del],[data-filter],[data-pick],[data-code],[data-broker]'); if (!t) return;
+            if (e.target.closest('a')) return;
+            const t = e.target.closest('[data-kind],#chgMore,[data-del],[data-filter],[data-pick],[data-code],[data-broker]'); if (!t) return;
             const d = t.dataset;
-            if (d.del) deleteBroker(d.del);
+            if (t.id === 'chgMore') { chgLimit += 100; renderChanges(); }
+            else if (d.kind) { chgKind = d.kind; chgLimit = 100; renderChanges(); }
+            else if (d.del) deleteBroker(d.del);
             else if (d.filter) { catFilter = d.filter; document.querySelectorAll('#catFilters button').forEach(b => b.classList.toggle('on', b === t)); renderCatalogTable(); }
             else if (d.pick) { const i = document.getElementById('searchInput'); i.value = i.value.replace(/[^\s,;]*$/, d.pick); searchStock(); i.focus(); }
             else if (d.code) openCode(d.code);
             else if (d.broker) { currentBroker = d.broker; switchTab('catalog'); showCatalog(d.broker); }
         });
         document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('tr.go')) e.target.click(); });
-        document.addEventListener('input', e => { if (e.target.id === 'catText') { catText = e.target.value.toUpperCase().trim(); renderCatalogTable(); } });
+        document.addEventListener('input', e => { if (['chgText', 'chgBroker'].includes(e.target.id)) { chgLimit = 100; renderChanges(); } if (e.target.id === 'catText') { catText = e.target.value.toUpperCase().trim(); renderCatalogTable(); } });
         { const z = document.getElementById('drop');
           ['dragover', 'dragleave', 'drop'].forEach(n => z.addEventListener(n, e => { e.preventDefault(); z.classList.toggle('over', n === 'dragover'); if (n === 'drop' && e.dataTransfer.files[0]) handlePdfSelect({ target: { files: e.dataTransfer.files, value: '' } }); })); }
 
