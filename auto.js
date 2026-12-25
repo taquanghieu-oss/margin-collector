@@ -7,6 +7,11 @@
   bar.innerHTML = '<span id="autoMsg" role="status"></span><span id="autoWhen"></span><button id="autoUpdate">Cập nhật ngay</button><a href="#" id="autoForget">Xóa mã truy cập</a>';
   let busy = false, items = [];
 
+  // cùng công ty, cùng tên file nhưng có bản tải sau -> bản này đã bị công ty thay thế
+  const later = i => items.some(x => x !== i && x.broker === i.broker && x.name === i.name && x.at > i.at);
+  const reissue = i => items.some(x => x !== i && x.broker === i.broker && x.name === i.name && x.at < i.at);
+  const working = () => document.activeElement?.matches?.('input,textarea,select') || document.getElementById('markdownInput').value.trim();
+
   async function importItem(item, force) {
     const msgs = [];
     const oc = window.confirm, oa = window.alert;
@@ -38,6 +43,8 @@
           if (!oc(`${item.broker}: bản mới ${stocks.length} mã, bản đang lưu ${prev.stocks.length} mã.\n\nBị bớt (${gone.length}): ${list(gone)}\n\nThêm mới (${added.length}): ${list(added)}\n\nLưu bản mới này?`)) return { cancelled: true };
         } else if (stocks.length < prev.stocks.length * 0.9) return { held: `Chỉ đọc được ${stocks.length} mã, bản trước ${prev.stocks.length}` };
       }
+      const date = extractDocDate(box.value) || lastPdfFilenameDate;
+      if (reissue(item) && versions.some(v => v.date === date) && replaceVersion(item.broker, date, stocks, buildCheck(box.value.trim(), stocks))) return { saved: stocks.length };
       parseMarkdown();
       if (msgs.length) return { held: msgs.join(' ') };
       return { saved: stocks.length };
@@ -65,6 +72,7 @@
       else box.value = await res.text();
       const text = box.value, stocks = extractSmartColumns(text, item.broker), date = extractDocDate(text) || lastPdfFilenameDate;
       const data = getData(), v = (data[item.broker] || []).find(x => x.date === date);
+      if (v && stocks.length && reissue(item)) { if (!v.reissued || JSON.stringify(v.stocks) !== JSON.stringify(stocks)) replaceVersion(item.broker, date, stocks, buildCheck(text.trim(), stocks)); return true; }
       if (!v) confirmDate(item.broker, stocks, date);
       if (!v || stocks.length < v.stocks.length) return true;
       const changed = JSON.stringify(v.stocks) !== JSON.stringify(stocks);
@@ -86,8 +94,18 @@
     busy = true;
     try {
       const s = await (await fetch('state.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      // Tab mở từ trước còn chạy bản cũ: không nạp gì (tránh đọc sai), tự tải lại trang khi người dùng không gõ dở
+      if (s.toolVersion > PARSER_VERSION) {
+        say('Tool có bản mới. Bấm Ctrl+F5 để tải lại trang.');
+        let tried; try { tried = sessionStorage.getItem('toolReload'); sessionStorage.setItem('toolReload', s.toolVersion); } catch { tried = 'x'; }
+        if (!working() && tried !== String(s.toolVersion)) location.replace(location.pathname + '?v=' + Date.now());
+        return;
+      }
+      items = s.items;
       for (const item of s.items) {
-        const old = done()[item.id];
+        let old = done()[item.id];
+        if (later(item)) { mark(item.id, { ...old, broker: item.broker, name: item.name, replaced: true, held: undefined, pv: PARSER_VERSION }); continue; }
+        if (old?.held && old.pv !== PARSER_VERSION && !alreadySaved(item)) old = null; // parser mới: thử nạp lại bản từng bị giữ
         if (old && (!old.held || alreadySaved(item)) && old.pv !== PARSER_VERSION && await reread(item).catch(() => false)) mark(item.id, { ...old, pv: PARSER_VERSION });
         if (old) continue;
         let r;
@@ -95,7 +113,6 @@
         mark(item.id, { ...r, broker: item.broker, name: item.name, pv: PARSER_VERSION });
       }
       const d = done();
-      items = s.items;
       // Bản mới nhất của mỗi công ty đang bị giữ lại, kể cả khi lần quét gần nhất bị lỗi
       const newest = Object.fromEntries(items.map(i => [i.broker, i]));
       window.autoState = { scan: s.last?.brokers || {}, held: Object.values(newest).filter(i => d[i.id]?.held && !alreadySaved(i)).map(i => ({ id: i.id, broker: i.broker, name: i.name, reason: d[i.id].held })) };

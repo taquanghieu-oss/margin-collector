@@ -28,6 +28,7 @@ const sources = process.env.SOURCES_FILE ? require(path.resolve(process.env.SOUR
   }
   await browser.close();
   state.last = result;
+  state.toolVersion = +fs.readFileSync('tool.html', 'utf8').match(/PARSER_VERSION = (\d+)/)[1]; // tab mở từ trước biết là đã cũ
   fs.writeFileSync('data/state.json', JSON.stringify(state, null, 1));
   fs.rmSync('site', { recursive: true, force: true });
   fs.cpSync('data', 'site', { recursive: true });

@@ -1627,7 +1627,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 
 
         // ===== TIỆN ÍCH V11 =====
-        const PARSER_VERSION = 12; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const PARSER_VERSION = 13; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
@@ -1670,6 +1670,22 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             return r;
         }
 
+        // Công ty đăng lại file đã sửa cho cùng một ngày: bản sau thay bản trước, sửa cả lịch sử từ ngày đó
+        function replaceVersion(broker, date, stocks, check) {
+            const data = getData(), h = getHistory();
+            const at = d => Object.entries(h).map(([c, a]) => { const e = a.filter(x => x.b === broker && x.d <= d).sort((x, y) => x.d.localeCompare(y.d)).pop(); return e && !e.rm ? makeStock(c, e.l, e.p, e.t, e.q) : null; }).filter(Boolean);
+            const before = Object.values(h).flat().filter(e => e.b === broker && e.d < date).map(e => e.d).sort().pop(), old = before ? at(before) : [];
+            const same = JSON.stringify(stocks), vs = (data[broker] || []).filter(v => v.date === date || v.date < date || JSON.stringify(v.stocks) !== same); // bỏ bản trùng từng bị lùi sang ngày sau
+            const v = vs.find(x => x.date === date); if (!v) return false;
+            v.stocks = stocks; v.check = check; v.reissued = true;
+            if (vs.length < 2 && old.length) vs.unshift({ ...v, date: before, stocks: old, check: null, reissued: false });
+            data[broker] = vs; saveData(data);
+            Object.keys(h).forEach(c => { h[c] = h[c].filter(e => !(e.b === broker && e.d >= date)); if (!h[c].length) delete h[c]; });
+            saveHistory(h);
+            vs.filter(x => x.date >= date).sort((x, y) => x.date.localeCompare(y.date)).forEach(x => recordHistory(broker, x));
+            return true;
+        }
+
         // Các dấu hiệu bất thường của một danh mục đã lưu
         function versionProblems(v) {
             const out = [];
@@ -1699,6 +1715,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                 const [v, prev] = latestOf(data[b]); if (!v) return '';
                 const d = diffVersions(prev, v), age = ageDays(v.confirmed || v.date), prob = versionProblems(v), scan = auto.scan[b];
                 prob.forEach(t => add('bad', b, esc(t)));
+                if (v.reissued) add('warn', b, `Công ty đã đăng lại file ngày ${viDate(v.date)} với nội dung khác. Tool đang dùng bản sau; số liệu ngày này đã xem trước đó có thể không còn đúng.`);
                 (scan?.notes || []).forEach(n => { const u = n.match(/https?:\S+/)?.[0]; add('warn', b, esc(n.replace(u || '', '').replace(/[:\s]+$/, '')), u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Mở thông báo ${esc((u.match(/tlkq-([^/]+)/)?.[1] || '').toUpperCase().replace(/-VA-/g, ', '))}</a>` : ''); });
                 if (scan && !scan.ok) add('warn', b, `Lần quét gần nhất không lấy được, đang dùng bản đã lưu. <span class="mute">${esc(String(scan.error).replace(/https?:\S+/g, '').slice(0, 90))}</span>`);
                 if (age > STALE_DAYS) add('warn', b, `Bản đang lưu đã ${age} ngày tuổi (${viDate(v.confirmed || v.date)}). Nên xem trên web có bản mới chưa.`);
