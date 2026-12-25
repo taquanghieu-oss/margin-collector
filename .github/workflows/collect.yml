@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 0 * * *'
+    - cron: '43 1 * * *' # du phong: GitHub co ngay bo qua lich 7h17
+    - cron: '7 7 * * *'  # quet lai dau gio chieu
 permissions:
   contents: write
   pages: write
