@@ -14,6 +14,11 @@ const SOURCES = {
   Yuanta:  'https://yuanta.com.vn/category/danh-muc-ky-quy',
   Kafi:    'https://kafi.vn/support/detail?tab=ttgd_k_trade',
   DNSE:    'https://www.dnse.com.vn/tin-tuc/danh-muc-giao-dich-ky-quy-{KY}',
+  KBSV:    'https://www.kbsec.com.vn/vi/danh-muc-co-phieu-ky-quy.htm',
+  VIX:     'https://vixs.vn/ho-tro/danh-sach-ky-quy',
+  LPBS:    'https://www.lpbs.com.vn/danh-muc-ky-quy-news33',
+  VikkiBankS: 'https://vikkibanks.vn/dich-vu/giao-dich-ky-quy-danh-muc/danh-sach-chung-khoan-duoc-phep-giao-dich-ky-quy',
+  EVS:     'https://www.eves.com.vn/san-pham-dich-vu/giao-dich-ky-quy/danh-muc-ky-quy/',
 };
 
 async function open(page, url) {
@@ -46,7 +51,49 @@ async function newestPdf(page, ctx, url, re, key) {
   return pdf(ctx, hit.u);
 }
 
+// Bảng đăng thẳng trên web: lấy các dòng có số thứ tự + ngày áp dụng
+async function webTable(page, src, broker, dateRe) {
+  await open(page, src);
+  await page.waitForFunction(() => document.querySelectorAll('table tr').length > 50, null, { timeout: 45000 });
+  const r = await page.evaluate(() => ({
+    rows: [...document.querySelectorAll('table tr')].map(tr => [...tr.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim())).filter(c => /^\d+$/.test(c[0]) && /^[A-Z][A-Z0-9]{2,9}$/.test(c[1] || '')),
+    text: document.body.innerText,
+  }));
+  const last = r.rows.length && +r.rows[r.rows.length - 1][0];
+  if (!r.rows.length || last !== r.rows.length) throw new Error(`Bảng không trọn vẹn (${r.rows.length} dòng, số thứ tự cuối ${last})`);
+  const d = r.text.match(dateRe);
+  if (!d) throw new Error('Không thấy ngày áp dụng');
+  const day = [d[1].padStart(2, '0'), d[2].padStart(2, '0'), d[3]];
+  return { kind: 'text', url: src, name: `${broker} ${day.join('.')}`, body: `${broker} áp dụng từ ngày ${day.join('/')}\n` + r.rows.map(c => c.join('\t')).join('\n') };
+}
+
 const ADAPTERS = {
+  KBSV: (page, ctx, src) => webTable(page, src, 'KBSV', /từ ngày\s+(\d{1,2})\/(\d{1,2})\/(20\d{2})/i),
+  EVS: (page, ctx, src) => webTable(page, src, 'EVS', /áp dụng[^\n]{0,60}?(\d{1,2})[.\/](\d{1,2})[.\/](20\d{2})/i),
+  async VIX(page, ctx, src) {
+    const out = await newestPdf(page, ctx, src, /vix_danhmuc_ck_kyquy_(\d{4})(\d{2})(\d{2})[^/]*\.pdf/, m => m[1] + m[2] + m[3]);
+    const m = out.name.match(/(\d{4})(\d{2})(\d{2})/);
+    out.name = `VIX ${m[3]}.${m[2]}.${m[1]}.pdf`;
+    return out;
+  },
+  async LPBS(page, ctx, src) {
+    await open(page, src);
+    const hit = newest(await links(page), /danh-muc-giao-dich-ky-quy-hieu-luc-tu-ngay-(\d{2})-(\d{2})-(\d{4})-detail/, m => m[3] + m[2] + m[1]);
+    if (!hit) throw new Error('Không thấy bài danh mục trên ' + src);
+    const out = await pdfFromArticle(page, ctx, hit.u, /\.pdf/);
+    out.name = `LPBS ${hit.m[1]}.${hit.m[2]}.${hit.m[3]}.pdf`;
+    return out;
+  },
+  async VikkiBankS(page, ctx, src) {
+    await open(page, src);
+    // tên file mỗi lần một kiểu: ..._03_12_2026, ..._26052025, ..._100426
+    const day = u => { const m = norm(u).match(/(\d{2})_(\d{2})_(20\d{2})[^/]*\.pdf/) || norm(u).match(/_(\d{2})(\d{2})(20\d{2})(?!\d)[^/]*\.pdf/) || norm(u).match(/_(\d{2})(\d{2})(\d{2})(?!\d)[^/]*\.pdf/); return m && [m[1], m[2], m[3].padStart(4, '20')]; };
+    const hit = (await links(page)).filter(u => /ds-ck-giao-dich-ky-quy/.test(u)).map(u => ({ u, d: day(u) })).filter(x => x.d && +x.d[1] <= 12).sort((a, b) => (b.d[2] + b.d[1] + b.d[0]).localeCompare(a.d[2] + a.d[1] + a.d[0]))[0];
+    if (!hit) throw new Error('Không thấy file danh mục trên ' + src);
+    const out = await pdf(ctx, hit.u);
+    out.name = `VikkiBankS ${hit.d.join('.')}.pdf`;
+    return out;
+  },
   async Kafi(page, ctx, src) {
     await open(page, src);
     // link không có địa chỉ: bấm vào thì trang mở file Google Drive trong khung xem
