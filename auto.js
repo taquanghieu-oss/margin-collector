@@ -4,7 +4,8 @@
   const done = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
   const mark = (id, v) => { const d = done(); d[id] = v; localStorage.setItem(KEY, JSON.stringify(d)); };
   const bar = document.getElementById('autoBar');
-  bar.innerHTML = '<span id="autoMsg" role="status"></span><span id="autoWhen"></span><button id="autoUpdate">Cập nhật ngay</button><a href="#" id="autoForget">Xóa mã truy cập</a>';
+  bar.innerHTML = '<span id="autoMsg" role="status"></span><span id="autoWhen"></span><button id="autoUpdate">Cập nhật</button>';
+  document.getElementById('dataStatus').insertAdjacentHTML('afterend', '<p class="hint" style="margin:10px 0 0"><a href="#" id="autoForget">Xóa mã truy cập GitHub trên máy này</a></p>');
   let busy = false, items = [];
 
   // cùng công ty, cùng tên file nhưng có bản tải sau -> bản này đã bị công ty thay thế
@@ -121,7 +122,7 @@
       const d = done();
       // Bản mới nhất của mỗi công ty đang bị giữ lại, kể cả khi lần quét gần nhất bị lỗi
       const newest = Object.fromEntries(items.map(i => [i.broker, i]));
-      window.autoState = { scan: s.last?.brokers || {}, held: Object.values(newest).filter(i => d[i.id]?.held && !alreadySaved(i)).map(i => ({ id: i.id, broker: i.broker, name: i.name, reason: d[i.id].held })) };
+      window.autoState = { ref: s.ref, scan: s.last?.brokers || {}, held: Object.values(newest).filter(i => d[i.id]?.held && !alreadySaved(i)).map(i => ({ id: i.id, broker: i.broker, name: i.name, reason: d[i.id].held })) };
       document.getElementById('autoWhen').textContent = s.last ? 'Quét lúc ' + new Date(s.last.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : 'Chưa quét lần nào';
       loadCatalog();
     } catch { document.getElementById('autoWhen').textContent = '❌ Không đọc được dữ liệu thu thập'; }

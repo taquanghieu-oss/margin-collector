@@ -73,6 +73,22 @@ const FILES = 'data/files/', AT_ONCE = 4, LIMIT = +process.env.LIMIT || 90; // s
     if (ok) { i.kind = 'md'; fs.unlinkSync(FILES + i.id); }
     console.log('chuyen', i.id, ok ? 'OK' : 'GIU PDF');
   }
+  // Tham khảo: thay đổi 7 ngày gần nhất của các công ty chưa tự lấy được, trích kèm nguồn. Mỗi ngày chỉ đọc một lần; bị từ chối thì thôi.
+  const REF = process.env.REF_URL || 'https://reviewchungkhoan.com/margin/', day = t => new Date(t + 7 * 36e5).toISOString().slice(0, 10), today = day(Date.now());
+  if (!state.ref || day(Date.parse(state.ref.at)) !== today) {
+    const ctx = await browser.newContext({ locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
+    try {
+      const page = await ctx.newPage(), res = await page.goto(REF, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      if (res && !res.ok()) throw new Error('Trang trả lỗi ' + res.status());
+      const all = await page.$$eval('section li[data-g]', l => l.filter(e => e.querySelector('time')).map(e => { const s = [...e.querySelectorAll('p span')].map(x => x.textContent.replace(/\s+/g, ' ').trim()); return { d: e.querySelector('time').getAttribute('datetime'), b: e.querySelector('div span')?.textContent.trim() || '', c: e.querySelector('a')?.textContent.trim() || '', t: s[0] || '', v: s[1] || '' }; }));
+      if (!all.length) throw new Error('Không thấy bảng thay đổi, có thể trang đã đổi cấu trúc');
+      const WANT = [[/^vndirect/i, 'VNDIRECT'], [/^ssi\b/i, 'SSI'], [/^tcbs/i, 'TCBS'], [/^vpbank/i, 'VPBankS'], [/^hsc/i, 'HSC'], [/^acbs/i, 'ACBS'], [/^vix/i, 'VIX']], from = day(Date.now() - 7 * 864e5);
+      const items = all.map(x => ({ ...x, b: WANT.find(([re]) => re.test(x.b))?.[1] })).filter(x => x.b && /^[A-Z0-9]{3,10}$/.test(x.c) && /^\d{4}-\d\d-\d\d$/.test(x.d) && x.d >= from && x.t);
+      state.ref = { at: result.at, url: REF, items };
+      console.log('tham khao', items.length + '/' + all.length);
+    } catch (e) { result.refError = e.message.split('\n')[0]; console.log('tham khao loi', result.refError); }
+    finally { await ctx.close(); }
+  }
   await browser.close();
 
   state.last = result;
