@@ -3,7 +3,7 @@
   {
    "id": "Vietcap-c085c750e4af",
    "broker": "Vietcap",
-   "kind": "pdf",
+   "kind": "md",
    "name": "Danh muc margin 04.09.2026 .pdf",
    "url": "https://www.vietcap.com.vn/api/cms-api/uploads/froala/files/Danh%20muc%20margin%2004.09.2026%20.pdf",
    "at": "2026-12-24T04:51:56.612Z"
@@ -11,7 +11,7 @@
   {
    "id": "KIS-ac140e23af73",
    "broker": "KIS",
-   "kind": "pdf",
+   "kind": "md",
    "name": "danh-mục-chứng-khoán-giao-dịch-ký-quỹ-20261201.pdf",
    "url": "https://dms2stj3pztto.cloudfront.net/aowcy4mr/danh-m%E1%BB%A5c-ch%E1%BB%A9ng-kho%C3%A1n-giao-d%E1%BB%8Bch-k%C3%BD-qu%E1%BB%B9-20261201.pdf",
    "at": "2026-12-24T04:51:56.612Z"
@@ -19,7 +19,7 @@
   {
    "id": "VBSE-ca51123e65cb",
    "broker": "VBSE",
-   "kind": "pdf",
+   "kind": "md",
    "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
    "url": "https://www.vbse.vn/wp-content/uploads/2026/12/Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
    "at": "2026-12-24T04:51:56.612Z"
@@ -35,7 +35,7 @@
   {
    "id": "MBS-1e0763eb003d",
    "broker": "MBS",
-   "kind": "pdf",
+   "kind": "md",
    "name": "47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
    "url": "https://mbs.com.vn/files/uploads/2026/12/47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
    "at": "2026-12-24T05:12:30.589Z"
@@ -43,7 +43,7 @@
   {
    "id": "FPTS-cb6fb9d6fd6e",
    "broker": "FPTS",
-   "kind": "pdf",
+   "kind": "md",
    "name": "danh-muc-ky-quy-15122026.pdf",
    "url": "https://fpts.com.vn/media/12479/danh-muc-ky-quy-15122026.pdf",
    "at": "2026-12-24T05:12:30.589Z"
@@ -51,7 +51,7 @@
   {
    "id": "Yuanta-cc4d30a0f475",
    "broker": "Yuanta",
-   "kind": "pdf",
+   "kind": "md",
    "name": "YSVN_MarginStock_20261214-1.pdf",
    "url": "https://yuanta.com.vn/wp-content/uploads/2026/12/YSVN_MarginStock_20261214-1.pdf",
    "at": "2026-12-24T05:12:30.589Z"
@@ -59,7 +59,7 @@
   {
    "id": "DNSE-dec505394da4",
    "broker": "DNSE",
-   "kind": "pdf",
+   "kind": "md",
    "name": "DNSE 12-2026.pdf",
    "url": "https://drive.google.com/uc?export=download&id=1zENL9agmspLtQkbcPuheqSfFMXWpOvjp",
    "at": "2026-12-24T05:12:30.589Z"
@@ -67,7 +67,7 @@
   {
    "id": "Mirae Asset-715d813e4259",
    "broker": "Mirae Asset",
-   "kind": "pdf",
+   "kind": "md",
    "name": "1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
    "url": "https://www.masvn.com/api/attachment/file/1798016473585-DanhmucGDKQcapnhatwebsite2026.12.23.pdf",
    "at": "2026-12-24T05:19:17.630Z"
@@ -75,7 +75,7 @@
   {
    "id": "Kafi-4980ddc7c087",
    "broker": "Kafi",
-   "kind": "pdf",
+   "kind": "md",
    "name": "Kafi 17.11.2026.pdf",
    "url": "https://drive.google.com/uc?export=download&id=1-S9j2EK5G9FtywtbXk9wSinfQOENNrzp",
    "at": "2026-12-24T06:19:01.411Z"
@@ -83,7 +83,7 @@
   {
    "id": "Mirae Asset-59c62ff0c6c5",
    "broker": "Mirae Asset",
-   "kind": "pdf",
+   "kind": "md",
    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
    "url": "https://www.masvn.com/api/attachment/file/1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
    "at": "2026-12-24T09:24:30.167Z"
@@ -91,7 +91,7 @@
   {
    "id": "Yuanta-58a0255b6e3e",
    "broker": "Yuanta",
-   "kind": "pdf",
+   "kind": "md",
    "name": "YSVN_MarginStock_20261225.pdf",
    "url": "https://yuanta.com.vn/wp-content/uploads/2026/12/YSVN_MarginStock_20261225.pdf",
    "at": "2026-12-24T09:24:30.167Z"
@@ -99,7 +99,7 @@
   {
    "id": "Mirae Asset-b6630e013117",
    "broker": "Mirae Asset",
-   "kind": "pdf",
+   "kind": "md",
    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
    "url": "https://www.masvn.com/api/attachment/file/1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
    "at": "2026-12-25T03:59:48.818Z"
@@ -115,7 +115,7 @@
   {
    "id": "LPBS-b532b26f44d1",
    "broker": "LPBS",
-   "kind": "pdf",
+   "kind": "md",
    "name": "LPBS 14.12.2026.pdf",
    "url": "https://www.lpbs.com.vn/upload/files/261214%20_%20Danh%20muc%20GDKQ.pdf",
    "at": "2026-12-25T03:59:48.818Z"
@@ -123,7 +123,7 @@
   {
    "id": "VikkiBankS-934701b98ea0",
    "broker": "VikkiBankS",
-   "kind": "pdf",
+   "kind": "md",
    "name": "VikkiBankS 03.12.2026.pdf",
    "url": "https://vikkibanks.vn/Data/Sites/1/media/files/ds-ck-giao-dich-ky-quy/web_danh_muc_ap_dung_03_12_2026.pdf",
    "at": "2026-12-25T03:59:48.818Z"
@@ -138,7 +138,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-25T06:22:21.552Z",
+  "at": "2026-12-25T07:03:05.988Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -163,10 +163,8 @@
     ]
    },
    "VPS": {
-    "ok": true,
-    "isNew": false,
-    "name": "VPS 11.2026",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: net::ERR_CONNECTION_TIMED_OUT at https://vps.com.vn/bai-viet/danh-sach-chung-khoan-giao-dich-ky-quy-thang-102026"
    },
    "Mirae Asset": {
     "ok": true,
@@ -230,5 +228,5 @@
    }
   }
  },
- "toolVersion": 13
+ "toolVersion": 14
 }
