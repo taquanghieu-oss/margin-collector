@@ -5,22 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Danh mục ký quỹ</title>
 <style>
-:root{--bg:#fff;--card:#fff;--ink:#16203a;--mute:#59627a;--line:#dfe4ee;--blue:#1240a8;--soft:#f0f3f9;--hot:#9a3c07;--up:#14723b;--down:#b3261e;--warn:#8a5300;--warnbg:#fff4dc;--downbg:#fdecea;--upbg:#e6f4ea}
+:root{--bg:#f3f6fc;--navy:#11295e;--card:#fff;--ink:#16203a;--mute:#59627a;--line:#dfe4ee;--blue:#1d4fd8;--soft:#f0f3f9;--hot:#9a3c07;--up:#14723b;--down:#b3261e;--warn:#8a5300;--warnbg:#fff4dc;--downbg:#fdecea;--upbg:#e6f4ea}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-.container{max-width:1180px;margin:0 auto;padding:0 20px 48px}
-.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:50}
-.top>div{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.brand{font-weight:700;font-size:16px}
-.tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
-.tab-btn{background:none;color:#3f4860;padding:9px 11px;white-space:nowrap}
-.tab-btn:hover{background:var(--soft);filter:none}.tab-btn.active{background:#e4ecfd;color:var(--blue);font-weight:600}
-#autoBar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--mute)}
-#autoBar a{color:var(--mute);font-size:12px}#autoBar button{font-weight:600;min-height:40px}
-#autoMsg:empty{display:none}
-#topSearch{width:120px;min-height:40px}
+.container{max-width:1240px;margin:0 auto;padding:0 20px 48px}
+.top{background:var(--navy);color:#fff}
+.top>div{padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
+.brand i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#fff;color:var(--navy)}
+.tab-btn svg,.brand svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;order:3;flex:1 0 100%}
+.tab-btn{background:none;color:#ccd8f6;padding:9px 11px;white-space:nowrap;text-align:left;display:flex;align-items:center;gap:10px;border-radius:8px}
+.tab-btn:hover{background:rgba(255,255,255,.12);color:#fff;filter:none}.tab-btn.active{background:#fff;color:var(--navy);font-weight:600}
+#autoBar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:#ccd8f6}
+#autoBar button{font-weight:600;min-height:40px;background:#ffc83d;color:#2b1f00;border-radius:8px}
+#autoMsg{order:9;flex:1 0 100%;color:#fff}#autoMsg:empty{display:none}
+#topSearch{width:130px;min-height:40px;margin-left:auto;border-color:transparent;border-radius:8px}
+/* tu 600px tro len: tab nam doc ben trai */
+@media(min-width:600px){
+.top{position:fixed;inset:0 auto 0 0;width:192px;overflow-y:auto;z-index:50}
+.top>div{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:18px;padding:20px 12px}
+.brand{font-size:14.5px;padding:0;gap:8px;white-space:nowrap}#topSearch{width:100%;margin:0}
+.tabs{flex-direction:column;flex:none;order:0}.tab-btn{padding:11px 10px}
+#autoBar{flex-direction:column;align-items:stretch;gap:9px;border-top:1px solid rgba(255,255,255,.2);padding:16px 2px 0}#autoMsg{flex:none}
+body{padding-left:192px}}
+@media(min-width:1100px){.top{width:228px}.top>div{padding:24px 16px}.brand{font-size:17px}body{padding-left:228px}}
 .content{display:none;padding-top:30px}.content.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.card,#catalogContent,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(17,41,94,.06)}
+.panel,#catalogContent{padding:18px}.card{border-radius:14px;padding:18px;margin-bottom:16px}
 h2{font-size:17px;margin-bottom:10px}h3{font-size:14px;margin:14px 0 8px}
 p.hint{color:var(--mute);font-size:13px;margin-bottom:10px}
 button{font:inherit;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
@@ -36,11 +48,11 @@ textarea{min-height:170px;resize:vertical;margin-bottom:10px;display:block}
 .toast{position:fixed;top:16px;right:16px;z-index:2000;max-width:380px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{background:#fff;color:var(--mute);font-weight:500;font-size:13px;border-bottom-color:var(--ink)!important}
+th{background:var(--card);color:var(--mute);font-weight:500;font-size:13px;border-bottom-color:var(--ink)!important}
 th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 .n{text-align:right;white-space:nowrap}
 tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8}tr.gone td{color:var(--mute)}
-.tall{max-height:70vh;overflow:auto}.tall thead th{position:sticky;top:0}
+.tall{max-height:calc(100vh - 190px);min-height:300px;overflow:auto}.tall thead th{position:sticky;top:0}
 .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
 .ok{background:var(--upbg);color:var(--up)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--downbg);color:var(--down)}
 .up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}.mute{color:var(--mute)}
@@ -56,43 +68,49 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 /* man hinh Hom nay */
 .hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 30px;margin-bottom:22px}
 .hero h1{font-size:33px;line-height:1.2}.hero p:empty{display:none}.hero p{color:var(--mute);margin-top:6px}
-.seg{display:flex;gap:6px}.seg button{background:#fff;color:var(--ink);border:1px solid #aab3c6;min-height:42px}.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
-.notice{background:var(--warnbg);color:#5c3900;border-radius:8px;padding:0 18px;margin-bottom:22px}.notice.isbad{background:var(--downbg);color:#7d1a14}
+.seg{display:flex;gap:6px}.seg{background:#e2e9f8;border-radius:10px;padding:4px;gap:2px!important}.seg button{background:none;color:#3f4860;min-height:38px;border-radius:7px}.seg button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 3px rgba(17,41,94,.2)}
+#stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-bottom:18px}
+.stat{text-align:left;border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border:2px solid transparent;background:var(--b);color:var(--f);line-height:1.25}.stat strong{display:block;font-size:30px;line-height:1.1}.stat.on{border-color:var(--f)}.stat.zero{background:#fff;color:var(--mute);border-color:var(--line)}
+.k-rm{--b:#fde4e6;--f:#b80a22}.k-stop{--b:#fff0b8;--f:#735000}.stop{background:#fff0b8;color:#735000}.v .st{color:#735000}
+.k-dn{--b:#fdeadb;--f:#93400a}.k-up{--b:#dfe9ff;--f:#1744b8}.k-add{--b:#dcf5e6;--f:#12693a}.k-x{--b:#ebe5fb;--f:#5a35a8}
+.tag{display:inline-block;background:var(--b);color:var(--f);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.notice{background:var(--warnbg);color:#5c3900;border-radius:14px;padding:0 18px;margin-bottom:22px}.notice.isbad{background:var(--downbg);color:#7d1a14}
 .notice summary{padding:13px 0;font-weight:600;cursor:pointer}.notice ul{padding-bottom:10px;color:var(--ink)}.notice li{border-color:rgba(0,0,0,.1)!important}
-.one{display:grid;grid-template-columns:110px 130px minmax(0,1fr) auto;gap:6px 26px;align-items:center;padding:20px 8px;border-top:1px solid var(--line);cursor:pointer}
-.one:hover{background:#f7f9fe}.one:first-child{border-top:2px solid var(--ink)}.one .d,.one small{color:var(--mute);font-size:14px}
-.one .c{font-size:28px;font-weight:700;line-height:1.1;background:none;color:var(--ink);padding:0;text-align:left}.one b{font-size:16px;font-weight:600}
+.one{display:grid;grid-template-columns:88px 96px minmax(0,1fr) auto;gap:6px 26px;align-items:center;padding:20px 8px;border-top:1px solid var(--line);cursor:pointer}
+.one:hover{background:#f7f9fe}.one:first-child,.many:first-child{border-top:0!important}.one .d,.one small{color:var(--mute);font-size:14px}
+.one .c{color:var(--navy)!important;font-size:25px;font-weight:700;line-height:1.1;background:none;color:var(--ink);padding:0;text-align:left}.one b{font-size:16px;font-weight:600}
 .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.v s{color:var(--mute);margin-right:10px}.v strong{font-size:21px}.v div+div{margin-top:4px}
 .dn{color:var(--hot)}.v .rm{color:#d0021b}.src{font-size:13px;font-weight:400}.many h3 a{font-size:13px;font-weight:400;margin-left:8px}.up2{color:var(--blue)}
-.many{border-top:2px solid var(--ink);padding:16px 8px 20px}.many h3{margin:0 0 6px;font-size:17px}.many h3 span{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
-.many table{table-layout:fixed;min-width:330px}.many td:first-child{width:22%}
-.quiet{padding:26px 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
-#rest,#handBox{margin-top:34px}#overviewTable,#handChips{display:flex;flex-wrap:wrap;gap:8px}
+.many{border-top:1px solid var(--line);padding:16px 8px 20px}.many h3{margin:0 0 6px;font-size:17px}.many h3 span{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
+.many table{table-layout:fixed;min-width:330px}.many td:first-child{width:17%}.many td:last-child{width:45%}@media(max-width:599px){.many td{padding-inline:4px}.many td:last-child{white-space:normal}}
+.quiet{padding:26px 8px}
+#feed{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 14px;box-shadow:0 1px 3px rgba(17,41,94,.06)}
+#rest,#handBox{margin-top:18px}#overviewTable,#handChips{display:flex;flex-wrap:wrap;gap:8px}
 .firm.none{background:#fff;border:1px dashed #98a2b8;text-decoration:none;border-radius:6px}
-.firm{background:var(--soft);color:var(--ink);text-align:left;padding:9px 13px;min-height:44px}.firm small{color:var(--mute);display:block;font-size:12px}.firm.w{background:var(--warnbg)}.firm.b{background:var(--downbg)}
+.firm{border-radius:10px;border:1px solid transparent}.firm:hover{border-color:var(--blue);filter:none}.firm{background:var(--soft);color:var(--ink);text-align:left;padding:9px 13px;min-height:44px}.firm small{color:var(--mute);display:block;font-size:12px}.firm.w{background:var(--warnbg)}.firm.b{background:var(--downbg)}
 /* tab Danh muc hai khung */
-.split{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;align-items:start}
-.side{background:var(--soft);border-radius:8px;padding:12px;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.split{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
 .side .chips{gap:4px;margin-bottom:8px}.side .chips button{padding:6px 9px;font-size:13px}
 #catalogSelector{display:flex;flex-direction:column;gap:2px}
 #catalogSelector button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;color:var(--ink);text-align:left;min-height:40px;padding:0 10px;font-weight:600}
 #catalogSelector small{font-weight:400;font-size:12px;color:var(--mute)}#catalogSelector small.ch{color:var(--hot);font-weight:600}#catalogSelector small.w{color:var(--warn)}
 #catalogSelector button:hover{background:#e0e7f5;filter:none}#catalogSelector button.on,#catalogSelector button.on small{background:var(--blue);color:#fff}
-@media(max-width:1230px){.top .tabs{order:3;flex:1 0 100%}#topSearch{margin-left:auto}}
-@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr);gap:16px}.side{position:static;max-height:none}#catalogSelector{flex-direction:row;overflow-x:auto}#catalogSelector button{flex:none;background:#fff}.one{grid-template-columns:auto minmax(0,1fr)}.one .v{text-align:left}.one .v,.one .w{grid-column:1/-1}.hero h1{font-size:26px}}
+@media(max-width:940px){.split{grid-template-columns:minmax(0,1fr);gap:16px}.side{position:static;max-height:none}#catalogSelector{flex-direction:row;flex-wrap:wrap;gap:6px}#catalogSelector button{flex:none;background:var(--soft)}#catalogSelector small:not(.ch){display:none}.one{grid-template-columns:auto minmax(0,1fr)}.one .v{text-align:left}.one .v,.one .w{grid-column:1/-1}.hero h1{font-size:26px}}
+@media(max-width:599px){#stats{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.container,.top>div{padding-left:14px;padding-right:14px}.card{padding:12px}th,td{padding:7px 6px}}
 </style>
 </head>
 <body>
 <div class="top"><div>
-  <div class="brand">Danh mục ký quỹ</div>
+  <div class="brand"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></i>Danh mục ký quỹ</div>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Hôm nay</button>
-    <button class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">Danh mục</button>
-    <button class="tab-btn" data-tab="changes" onclick="switchTab('changes')">Lịch sử thay đổi</button>
-    <button class="tab-btn" data-tab="search" onclick="switchTab('search')">So sánh mã</button>
-    <button class="tab-btn" data-tab="export" onclick="switchTab('export')">Xuất Excel</button>
-    <button class="tab-btn" data-tab="upload" onclick="switchTab('upload')">Nạp file</button>
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Hôm nay</button>
+    <button class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Danh mục</button>
+    <button class="tab-btn" data-tab="changes" onclick="switchTab('changes')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg>Lịch sử thay đổi</button>
+    <button class="tab-btn" data-tab="search" onclick="switchTab('search')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/></svg>So sánh mã</button>
+    <button class="tab-btn" data-tab="export" onclick="switchTab('export')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Xuất Excel</button>
+    <button class="tab-btn" data-tab="upload" onclick="switchTab('upload')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Nạp file</button>
   </div>
   <input type="search" id="topSearch" placeholder="Tìm mã" aria-label="Tìm mã ở mọi công ty" autocomplete="off">
   <div id="autoBar"></div>
@@ -102,10 +120,11 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
     <div class="hero"><div><h1 id="homeTitle"></h1><p id="ready" role="status"></p><p id="refNote"></p></div>
       <div class="seg" id="homeRange" role="group" aria-label="Khoảng thời gian"><button data-range="0">Hôm nay</button><button data-range="7">7 ngày</button><button data-range="30">30 ngày</button><button data-range="9999">Tất cả</button></div></div>
     <details class="notice" id="noticeBox" hidden><summary id="noticeTitle"></summary><ul id="notices"></ul></details>
+    <div id="stats" role="group" aria-label="Lọc theo loại thay đổi"></div>
     <div id="feed"></div>
-    <div id="hotCard" hidden style="margin-top:30px"><h2>Mã được nhiều công ty cùng thay đổi</h2><div id="hot"></div></div>
-    <div id="rest"><h2>Các công ty đang theo dõi</h2><p class="hint" id="restNote"></p><div id="overviewTable"></div></div>
-    <div id="handBox"><h2>Công ty cần nạp tay</h2><p class="hint">Tool chưa tự lấy được danh mục của các công ty này. Xem <a href="https://reviewchungkhoan.com/margin/" target="_blank" rel="noopener">thay đổi mới trên reviewchungkhoan</a>, nếu có thì tải danh mục gốc rồi <a href="#" onclick="switchTab('upload');return false">nạp file</a>. Nạp xong tool tự so sánh như các công ty khác.</p><div id="handChips"></div></div>
+    <div id="hotCard" class="panel" hidden style="margin-top:18px"><h2>Mã được nhiều công ty cùng thay đổi</h2><div id="hot"></div></div>
+    <div id="rest" class="panel"><h2>Các công ty đang theo dõi</h2><p class="hint" id="restNote"></p><div id="overviewTable"></div></div>
+    <div id="handBox" class="panel"><h2>Công ty cần nạp tay</h2><p class="hint">Tool chưa tự lấy được danh mục của các công ty này. Xem <a href="https://reviewchungkhoan.com/margin/" target="_blank" rel="noopener">thay đổi mới trên reviewchungkhoan</a>, nếu có thì tải danh mục gốc rồi <a href="#" onclick="switchTab('upload');return false">nạp file</a>. Nạp xong tool tự so sánh như các công ty khác.</p><div id="handChips"></div></div>
   </div>
   <div id="changes" class="content">
     <div class="card"><h2>Thay đổi danh mục mới nhất</h2>
@@ -1621,8 +1640,12 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             ACBS: 'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay',
             VIX: 'https://vixs.vn/ho-tro/danh-sach-ky-quy'
         };
-        const KINDS = { add: ['Thêm mã', 'ok'], rm: ['Loại mã', 'bad'], loan: ['Tỷ lệ cho vay', 'warn'], price: ['Giá chặn', 'warn'], other: ['Khác', 'warn'] };
+        const KINDS = { add: ['Thêm mã', 'ok'], rm: ['Loại khỏi danh mục', 'bad'], stop: ['Ngừng cho vay mới', 'stop'], loan: ['Tỷ lệ cho vay', 'warn'], price: ['Giá chặn', 'warn'], other: ['Khác', 'warn'] };
         let chgKind = 'all', chgLimit = 100;
+        // Hai việc khác nhau: mã không còn trong danh mục (loại) và mã vẫn còn trong danh mục nhưng tỷ lệ cho vay về 0% (ngừng cho vay mới)
+        const isZero = l => numericValue(l) === 0;
+        const isStop = (from, to) => isZero(to) && numericValue(from) > 0;
+        const isResume = (from, to) => isZero(from) && numericValue(to) > 0;
         const fromTo = (a, b) => `${esc(a || 'trống')} → <strong>${esc(b || 'trống')}</strong>${changeArrow(a, b)}`;
 
         function collectChanges() {
@@ -1638,7 +1661,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                         if (e.rm) { if (!p.rm) row('rm', `Trước đó cho vay ${esc(p.l || 'trống')}`); return; }
                         if (p.rm) return row('add', `Thêm lại, cho vay ${esc(e.l || 'trống')}${e.p ? ', giá chặn ' + esc(e.p) : ''}`);
                         const ch = [['l', 'loan', 'Cho vay'], ['p', 'price', 'Giá chặn'], ['t', 'other', 'TSBĐ'], ['q', 'other', 'Quyền']].filter(([f]) => (p[f] || '') !== (e[f] || ''));
-                        if (ch.length) row(ch.map(x => x[1]), ch.map(([f, , n]) => `${n}: ${fromTo(p[f], e[f])}`).join('<br>'));
+                        if (ch.length) row(ch.map(x => x[1] === 'loan' && isStop(p.l, e.l) ? 'stop' : x[1]), ch.map(([f, , n]) => `${n}: ${fromTo(p[f], e[f])}`).join('<br>'));
                     });
                 });
             });
@@ -1668,7 +1691,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 
 
         // ===== TIỆN ÍCH V11 =====
-        const PARSER_VERSION = 15; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const PARSER_VERSION = 16; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
@@ -1787,16 +1810,19 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         }
 
         // ===== BẢN TIN THAY ĐỔI =====
-        let homeRange = 7; const feedOpen = new Set();
-        const kindsOf = l => [['add', 'thêm'], ['rm', 'loại'], ['x', 'đổi']].map(([k, t]) => [t, l.filter(x => k === 'x' ? !x.k.includes('add') && !x.k.includes('rm') : x.k.includes(k)).length]).filter(x => x[1]).map(x => x.join(' ')).join(', ');
+        let homeRange = 7, homeKind = ''; const KIND = { rm: 'Loại khỏi danh mục', stop: 'Ngừng cho vay mới', dn: 'Giảm', up: 'Tăng', add: 'Thêm mới', x: 'Đổi khác' }; const feedOpen = new Set();
+        const kindsOf = l => [['add', 'thêm'], ['rm', 'loại'], ['stop', 'ngừng cho vay mới'], ['x', 'đổi']].map(([k, t]) => [t, l.filter(x => k === 'x' ? !['add', 'rm', 'stop'].some(o => x.k.includes(o)) : x.k.includes(k)).length]).filter(x => x[1]).map(x => x.join(' ')).join(', ');
         const NAMES = { l: 'tỷ lệ cho vay', p: 'giá chặn', t: 'TSBĐ', q: 'quyền' };
         function describe(x) {
-            if (x.k.includes('rm')) return { what: 'ngừng cho vay', sub: `Trước đó cho vay ${esc(x.p.l || 'trống')}${x.p.p ? ', giá chặn ' + esc(x.p.p) : ''}`, val: '<strong class="rm">Bỏ khỏi danh mục</strong>' };
-            if (x.k.includes('add')) return { what: 'bắt đầu cho vay', sub: x.e.p ? 'Giá chặn ' + esc(x.e.p) : '', val: `<strong class="up2">${esc(x.e.l || 'trống')}</strong>` };
+            if (x.k.includes('rm')) return { kind: 'rm', what: 'loại khỏi danh mục', sub: `Trước đó ${isZero(x.p.l) ? 'đã ngừng cho vay (0%)' : 'cho vay ' + esc(x.p.l || 'trống')}${x.p.p ? ', giá chặn ' + esc(x.p.p) : ''}`, val: '<strong class="rm">Bỏ khỏi danh mục</strong>' };
+            if (x.k.includes('add')) return { kind: 'add', what: 'thêm vào danh mục', sub: [isZero(x.e.l) ? 'Có trong danh mục nhưng chưa cho vay (0%)' : '', x.e.p ? 'Giá chặn ' + esc(x.e.p) : ''].filter(Boolean).join('. '), val: `<strong class="up2">${esc(x.e.l || 'trống')}</strong>` };
             const ch = Object.keys(NAMES).filter(f => (x.p[f] || '') !== (x.e[f] || '')), dir = f => { const a = numericValue(x.p[f]), b = numericValue(x.e[f]); return a == null || b == null || a === b ? 0 : b > a ? 1 : -1; };
             const val = ch.map(f => { const d = dir(f), a = numericValue(x.p[f]), b = numericValue(x.e[f]), pct = f === 'p' && a && d ? ` <span class="${d > 0 ? 'up2' : 'dn'}">${d > 0 ? 'tăng' : 'giảm'} ${Math.abs((b - a) / a * 100).toFixed(1).replace('.', ',')}%</span>` : ''; return `<div><s>${esc(x.p[f] || 'trống')}</s><strong class="${d > 0 ? 'up2' : d < 0 ? 'dn' : ''}">${esc(x.e[f] || 'trống')}</strong>${pct}</div>`; }).join('');
             const what = ch.length === 1 ? `${dir(ch[0]) > 0 ? 'tăng' : dir(ch[0]) < 0 ? 'giảm' : 'đổi'} ${NAMES[ch[0]]}` : 'đổi ' + ch.map(f => NAMES[f]).join(' và ');
-            return { what, sub: ch.includes('l') ? '' : `Tỷ lệ cho vay giữ nguyên ${esc(x.e.l || 'trống')}`, val };
+            if (isStop(x.p.l, x.e.l)) return { kind: 'stop', what: 'ngừng cho vay mới', sub: 'Mã vẫn còn trong danh mục, tỷ lệ cho vay về 0%', val: val.replace(/class="dn"/, 'class="st"') };
+            if (isResume(x.p.l, x.e.l)) return { kind: 'up', what: 'cho vay trở lại', sub: 'Trước đó để 0%', val };
+            const ds = new Set(ch.map(dir)), kind = ds.size === 1 && !ds.has(0) ? (ds.has(1) ? 'up' : 'dn') : 'x';
+            return { kind, what, sub: ch.includes('l') ? '' : `Tỷ lệ cho vay giữ nguyên ${esc(x.e.l || 'trống')}`, val };
         }
         // Thay đổi tham khảo (reviewchungkhoan) của công ty chưa tự lấy được. Chỉ để hiển thị, không ghi vào danh mục, lịch sử hay Excel.
         function refChanges() {
@@ -1806,27 +1832,30 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         }
         function describeRef(x) {
             const num = s => s.replace(/\s*đ$/, '').replace(/(\d)\.(?=\d{3})/g, '$1,').trim(), m = x.v.split('→').map(num);
-            if (/loại/i.test(x.t)) return { what: 'ngừng cho vay', sub: esc(x.v.charAt(0).toUpperCase() + x.v.slice(1)), val: '<strong class="rm">Bỏ khỏi danh mục</strong>' };
-            if (m.length !== 2) return { what: esc(x.t.toLowerCase()), sub: '', val: `<strong>${esc(num(x.v))}</strong>` };
+            if (/loại/i.test(x.t)) return { kind: 'rm', what: 'loại khỏi danh mục', sub: esc(x.v.charAt(0).toUpperCase() + x.v.slice(1)), val: '<strong class="rm">Bỏ khỏi danh mục</strong>' };
+            if (m.length !== 2) return { kind: /thêm|mới/i.test(x.t) ? 'add' : 'x', what: esc(x.t.toLowerCase()), sub: '', val: `<strong>${esc(num(x.v))}</strong>` };
             const a = numericValue(m[0]), b = numericValue(m[1]), d = a == null || b == null ? 0 : Math.sign(b - a), price = /giá/i.test(x.t);
-            return { what: `${d > 0 ? 'tăng' : d < 0 ? 'giảm' : 'đổi'} ${price ? 'giá chặn' : 'tỷ lệ cho vay'}`, sub: '', val: `<div><s>${esc(m[0])}</s><strong class="${d > 0 ? 'up2' : d < 0 ? 'dn' : ''}">${esc(m[1])}</strong>${price && a && d ? ` <span class="${d > 0 ? 'up2' : 'dn'}">${d > 0 ? 'tăng' : 'giảm'} ${Math.abs((b - a) / a * 100).toFixed(1).replace('.', ',')}%</span>` : ''}</div>` };
+            if (!price && isStop(m[0], m[1])) return { kind: 'stop', what: 'ngừng cho vay mới', sub: 'Tỷ lệ cho vay về 0%', val: `<s>${esc(m[0])}</s><strong class="st">${esc(m[1])}</strong>` };
+            return { kind: d > 0 ? 'up' : d < 0 ? 'dn' : 'x', what: `${d > 0 ? 'tăng' : d < 0 ? 'giảm' : 'đổi'} ${price ? 'giá chặn' : 'tỷ lệ cho vay'}`, sub: '', val: `<div><s>${esc(m[0])}</s><strong class="${d > 0 ? 'up2' : d < 0 ? 'dn' : ''}">${esc(m[1])}</strong>${price && a && d ? ` <span class="${d > 0 ? 'up2' : 'dn'}">${d > 0 ? 'tăng' : 'giảm'} ${Math.abs((b - a) / a * 100).toFixed(1).replace('.', ',')}%</span>` : ''}</div>` };
         }
         const refLink = c => `<a class="src" href="https://reviewchungkhoan.com/margin/${c ? encodeURIComponent(c.toLowerCase()) + '/' : ''}" target="_blank" rel="noopener">(reviewchungkhoan)</a>`;
         function renderFeed() {
-            const all = collectChanges(), hit = all.filter(x => ageDays(x.d) <= homeRange), g = new Map();
-            hit.forEach(x => { const k = x.d + '|' + x.b; g.set(k, [...(g.get(k) || []), x]); });
-            const refs = refChanges().filter(x => ageDays(x.d) <= homeRange);
-            refs.forEach(x => { const k = x.d + '|' + x.b + '|ref'; g.set(k, [...(g.get(k) || []), { ...x, ref: 1 }]); });
+            const all = collectChanges(), hit = all.filter(x => ageDays(x.d) <= homeRange), refs = refChanges().filter(x => ageDays(x.d) <= homeRange), g = new Map();
+            const every = [...hit.map(x => ({ ...x, say: describe(x) })), ...refs.map(x => ({ ...x, ref: 1, say: describeRef(x) }))], count = k => every.filter(x => x.say.kind === k).length;
+            if (homeKind && !count(homeKind)) homeKind = '';
+            every.filter(x => !homeKind || x.say.kind === homeKind).forEach(x => { const k = x.d + '|' + x.b + (x.ref ? '|ref' : ''); g.set(k, [...(g.get(k) || []), x]); });
             const groups = [...g].sort((a, b) => b[1][0].d.localeCompare(a[1][0].d));
+            document.getElementById('stats').hidden = !every.length;
+            document.getElementById('stats').innerHTML = Object.entries(KIND).filter(([k]) => k !== 'x' || count(k)).map(([k, t]) => `<button class="stat k-${k}${count(k) ? '' : ' zero'}${homeKind === k ? ' on' : ''}" data-stat="${k}" title="${t}" aria-pressed="${homeKind === k}"${count(k) ? '' : ' disabled'}><strong>${count(k)}</strong>${{ rm: 'Bị loại', stop: 'Ngừng vay' }[k] || t}</button>`).join('');
             const label = { 0: 'hôm nay', 7: 'trong 7 ngày qua', 30: 'trong 30 ngày qua', 9999: 'từ khi bắt đầu lưu' }[homeRange];
-            document.getElementById('homeTitle').textContent = hit.length ? `${hit.length} thay đổi ${label}` : `${refs.length ? 'Chưa tự ghi nhận' : 'Không có'} thay đổi ${label}`;
-            document.getElementById('refNote').textContent = refs.length ? `Kèm ${refs.length} thay đổi tham khảo từ reviewchungkhoan (${[...new Set(refs.map(x => x.b))].join(', ')}), chưa đối chiếu danh mục gốc.` : '';
+            document.getElementById('homeTitle').textContent = every.length ? `${every.length} thay đổi ${label}` : `Không có thay đổi ${label}`;
+            document.getElementById('refNote').textContent = refs.length ? `Gồm ${hit.length} do tool tự so sánh và ${refs.length} tham khảo từ reviewchungkhoan (${[...new Set(refs.map(x => x.b))].join(', ')}), chưa đối chiếu danh mục gốc.` : '';
             document.querySelectorAll('#homeRange button').forEach(b => { b.classList.toggle('on', +b.dataset.range === homeRange); b.setAttribute('aria-pressed', +b.dataset.range === homeRange); });
             document.getElementById('feed').innerHTML = groups.length ? groups.map(([k, l]) => {
-                const { d, b, ref } = l[0], say = x => ref ? describeRef(x) : describe(x);
-                if (l.length <= 3) return l.map(x => { const t = say(x); return `<div class="one" data-code="${esc(x.c)}"><div class="d">${viDate(d)}</div><button class="c" data-code="${esc(x.c)}">${esc(x.c)}</button><div class="w"><b>${esc(b)} ${t.what}</b> ${ref ? refLink(x.c) : ''}<br><small>${ref ? [t.sub, 'Tham khảo, chưa đối chiếu bản gốc'].filter(Boolean).join('. ') : t.sub}</small></div><div class="v">${t.val}</div></div>`; }).join('');
+                const { d, b, ref } = l[0];
+                if (l.length <= 3) return l.map(x => { const t = x.say; return `<div class="one" data-code="${esc(x.c)}"><div class="d">${viDate(d)}</div><button class="c" data-code="${esc(x.c)}">${esc(x.c)}</button><div class="w"><span class="tag k-${t.kind}">${KIND[t.kind]}</span> <b>${esc(b)} ${t.what}</b> ${ref ? refLink(x.c) : ''}<br><small>${ref ? [t.sub, 'Tham khảo, chưa đối chiếu bản gốc'].filter(Boolean).join('. ') : t.sub}</small></div><div class="v">${t.val}</div></div>`; }).join('');
                 const open = feedOpen.has(k), show = open ? l : l.slice(0, 8); // nhiều thay đổi cùng lúc: gom thành bảng gọn
-                return `<div class="many"><h3>${esc(b)}: ${l.length} thay đổi<span>${viDate(d)}${ref ? ', tham khảo, chưa đối chiếu bản gốc' : ', ' + kindsOf(l)}</span>${ref ? refLink() : ''}</h3><div class="scroll"><table><tbody>${show.map(x => { const t = say(x); return `<tr class="go" tabindex="0" data-code="${esc(x.c)}"><td><strong>${esc(x.c)}</strong></td><td>${t.what[0].toUpperCase() + t.what.slice(1)}</td><td class="v">${t.val.replace(/<strong/g, '<strong style="font-size:15px"')}</td></tr>`; }).join('')}</tbody></table></div>${l.length > 8 ? `<button class="btn-secondary" style="margin-top:10px" data-more="${esc(k)}">${open ? 'Thu gọn' : `Xem đủ ${l.length} thay đổi`}</button>` : ''}</div>`;
+                return `<div class="many"><h3>${esc(b)}: ${l.length} thay đổi<span>${viDate(d)}${ref ? ', tham khảo, chưa đối chiếu bản gốc' : ', ' + kindsOf(l)}</span>${ref ? refLink() : ''}</h3><div class="scroll"><table><tbody>${show.map(x => { const t = x.say; return `<tr class="go" tabindex="0" data-code="${esc(x.c)}"><td><strong>${esc(x.c)}</strong></td><td><span class="tag k-${t.kind}">${t.what[0].toUpperCase() + t.what.slice(1)}</span></td><td class="v">${t.val.replace(/<strong/g, '<strong style="font-size:15px"')}</td></tr>`; }).join('')}</tbody></table></div>${l.length > 8 ? `<button class="btn-secondary" style="margin-top:10px" data-more="${esc(k)}">${open ? 'Thu gọn' : `Xem đủ ${l.length} thay đổi`}</button>` : ''}</div>`;
             }).join('') : `<div class="quiet">${all.length ? `Lần thay đổi gần nhất: <strong>${esc(all[0].c)}</strong>, ${esc(all[0].b)}, ngày ${viDate(all[0].d)}. <button class="btn-secondary" data-range="9999" style="margin-left:8px">Xem tất cả</button>` : 'Khi một công ty đăng danh mục mới, tool sẽ tự so với bản trước và hiện thay đổi ở đây.'}</div>`;
         }
 
@@ -1853,17 +1882,18 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             document.getElementById('catalogContent').innerHTML = `
                 <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(b)}, ${viDate(v.confirmed || v.date)}${v.confirmed ? ` <span class="mute" style="font-size:13px;font-weight:400">(không đổi từ ${viDate(v.date)})</span>` : ''}</h2><span class="mute">${v.stocks.length} mã. ${prev ? `So với bản ${viDate(prev.date)} (${prev.stocks.length} mã)` : 'Chưa có bản trước để so sánh'}${v.dateSource === 'upload' ? '. Ngày ước theo lúc nạp' : v.dateSource === 'filename' ? '. Ngày lấy từ tên file' : ''}</span></div><button class="btn-secondary small" data-del="${esc(b)}">Xóa dữ liệu ${esc(b)}</button></div>
                 ${prob.map(p => `<div class="alert alert-error">${esc(p)}</div>`).join('')}
-                <div class="row"><input type="search" id="catText" placeholder="Lọc theo mã" style="max-width:180px"><div class="chips" style="margin:0" id="catFilters">${f('all', 'Tất cả')}${prev ? f('diff', `Có thay đổi (${n('added') + n('changed') + n('removed')})`) + f('added', `Thêm (${n('added')})`) + f('changed', `Đổi (${n('changed')})`) + f('removed', `Bớt (${n('removed')})`) : ''}</div></div>
+                <div class="row"><input type="search" id="catText" placeholder="Lọc theo mã" style="max-width:180px"><div class="chips" style="margin:0" id="catFilters">${prev ? f('all', 'Tất cả') + f('diff', `Có thay đổi (${n('added') + n('changed') + n('removed')})`) + f('added', `Thêm (${n('added')})`) + f('changed', `Đổi (${n('changed')})`) + f('removed', `Bớt (${n('removed')})`) : ''}</div></div>
                 <div class="tall" id="catTable"></div>`;
             renderCatalogTable();
         }
         function renderCatalogTable() {
             const [v, prev] = latestOf(getData()[currentBroker]), d = diffVersions(prev, v);
             const cols = FIELDS.filter(([f], i) => i === 0 || v.stocks.some(s => s[f]));
-            const note = { added: () => '<span class="pill ok">Thêm mới</span>', removed: () => '<span class="pill bad">Bị loại</span>', same: () => '', changed: x => x.ch.map(c => `${c.l}: ${esc(c.from || '–')} → <strong>${esc(c.to || '–')}</strong>${changeArrow(c.from, c.to)}`).join('<br>') };
+            const note = { added: () => '<span class="pill ok">Thêm mới</span>', removed: () => '<span class="pill bad">Loại khỏi danh mục</span>', same: () => '', changed: x => (x.ch.some(c => c.l === 'Cho vay' && isStop(c.from, c.to)) ? '<span class="pill stop">Ngừng cho vay mới</span> ' : '') + x.ch.map(c => `${c.l}: ${esc(c.from || '–')} → <strong>${esc(c.to || '–')}</strong>${changeArrow(c.from, c.to)}`).join('<br>') };
             const rows = ['added', 'changed', 'removed', 'same'].filter(k => catFilter === 'all' || catFilter === k || (catFilter === 'diff' && k !== 'same'))
-                .flatMap(k => d[k].filter(x => x.code.includes(catText)).map(x => `<tr class="go${k === 'removed' ? ' gone' : ''}" data-code="${esc(x.code)}"><td><strong>${esc(x.code)}</strong></td>${cols.map(([f]) => `<td class="n">${esc(x.s[f])}</td>`).join('')}<td>${note[k](x)}</td></tr>`));
-            document.getElementById('catTable').innerHTML = `<table><thead><tr><th>Mã</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join('')}<th>Thay đổi</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="6" class="mute">Không có mã nào khớp</td></tr>'}</tbody></table>`;
+                .flatMap(k => d[k].filter(x => x.code.includes(catText)).map(x => `<tr class="go${k === 'removed' ? ' gone' : ''}" data-code="${esc(x.code)}"><td><strong>${esc(x.code)}</strong></td>${cols.map(([f]) => `<td class="n">${esc(x.s[f])}</td>`).join('')}${prev ? `<td>${note[k](x)}</td>` : ''}</tr>`));
+            document.getElementById('catTable').style.maxWidth = 160 + cols.length * 150 + (prev ? 420 : 0) + 'px'; // ít cột thì bảng hẹp lại cho dễ dóng hàng
+            document.getElementById('catTable').innerHTML = `<table><thead><tr><th>Mã</th>${cols.map(([, l]) => `<th class="n">${l}</th>`).join('')}${prev ? '<th>Thay đổi</th>' : ''}</tr></thead><tbody>${rows.join('') || '<tr><td colspan="6" class="mute">Không có mã nào khớp</td></tr>'}</tbody></table>`;
         }
 
         // ===== TÌM VÀ SO SÁNH =====
@@ -1884,7 +1914,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             const own = maps.find(x => isOwn(x.b)), others = has.filter(x => !isOwn(x.b)).map(x => num(x.m.get(c))).filter(x => x >= 0).sort((a, b) => a - b), k = others.length >> 1;
             const med = others.length ? (others.length % 2 ? others[k] : (others[k - 1] + others[k]) / 2) : null;
             const list = maps.slice().sort((x, y) => num(y.m.get(c)) - num(x.m.get(c)));
-            out.innerHTML = `<div class="alert alert-success"><strong>${has.length}/${maps.length}</strong> công ty có mã ${esc(c)}.${own && med !== null ? ` VBSE: <strong>${own.m.has(c) ? esc(own.m.get(c)['Tỷ lệ cho vay']) : 'không có'}</strong>, trung vị ${others.length} công ty khác có mã này: <strong>${med}%</strong>.` : ''}</div>
+            out.innerHTML = `<div class="alert alert-success"><strong>${has.length}/${maps.length}</strong> công ty có mã ${esc(c)} trong danh mục${(z => z ? `, trong đó <strong>${z}</strong> công ty để 0% (không cho vay)` : '')(has.filter(x => isZero(x.m.get(c)['Tỷ lệ cho vay'])).length)}.${own && med !== null ? ` VBSE: <strong>${own.m.has(c) ? esc(own.m.get(c)['Tỷ lệ cho vay']) : 'không có'}</strong>, trung vị ${others.length} công ty khác có mã này: <strong>${med}%</strong>.` : ''}</div>
                 <div class="scroll"><table><thead><tr><th>Công ty</th><th>Cho vay</th><th class="n">Giá chặn</th><th class="n">TSBĐ</th><th class="n">Quyền</th><th>Danh mục ngày</th></tr></thead><tbody>${list.map(x => { const s = x.m.get(c), l = num(s); return `<tr class="${isOwn(x.b) ? 'own' : ''}${s ? '' : ' gone'}"><td><strong>${esc(x.b)}</strong></td>${s ? `<td style="white-space:nowrap">${esc(s['Tỷ lệ cho vay'])}<span class="bar" style="width:${Math.max(0, l) * 1.6}px"></span></td>${['Giá chặn', 'Tỷ lệ TSBĐ', 'Quyền CK'].map(f => `<td class="n">${esc(s[f] || '–')}</td>`).join('')}` : '<td colspan="4">Không có trong danh mục</td>'}<td>${viDate(x.v.confirmed || x.v.date)}</td></tr>`; }).join('')}</tbody></table></div>${hist}`;
         }
         function openCode(c) { switchTab('search'); document.getElementById('searchInput').value = c; searchStock(); }
@@ -1895,7 +1925,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             const rows = Object.entries(by).flatMap(([b, l]) => {
                 l = l.slice().sort((x, y) => String(x.d).localeCompare(String(y.d)));
                 return l.map((e, i) => { const p = l[i - 1]; if (!p) return null; // mốc đầu không phải thay đổi
-                    const t = e.rm ? '<span class="pill bad">Bị loại</span>' : p.rm ? `<span class="pill ok">Thêm lại</span> ${esc(e.l)}` : [['l', 'Cho vay'], ['p', 'Giá chặn'], ['t', 'TSBĐ'], ['q', 'Quyền']].filter(([f]) => (p[f] || '') !== (e[f] || '')).map(([f, n]) => `${n}: ${esc(p[f] || '–')} → <strong>${esc(e[f] || '–')}</strong>${changeArrow(p[f], e[f])}`).join(', ');
+                    const t = e.rm ? '<span class="pill bad">Loại khỏi danh mục</span>' : p.rm ? `<span class="pill ok">Thêm lại</span> ${esc(e.l)}` : (isStop(p.l, e.l) ? '<span class="pill stop">Ngừng cho vay mới</span> ' : '') + [['l', 'Cho vay'], ['p', 'Giá chặn'], ['t', 'TSBĐ'], ['q', 'Quyền']].filter(([f]) => (p[f] || '') !== (e[f] || '')).map(([f, n]) => `${n}: ${esc(p[f] || '–')} → <strong>${esc(e[f] || '–')}</strong>${changeArrow(p[f], e[f])}`).join(', ');
                     if (!t) return null;
                     return [e.d, `<tr><td>${viDate(e.d)}</td><td><strong>${esc(b)}</strong></td><td>${t}</td></tr>`]; }).filter(Boolean);
             }).sort((a, b) => String(b[0]).localeCompare(String(a[0])));
@@ -1918,10 +1948,11 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         }
         document.addEventListener('click', e => {
             if (e.target.closest('a')) return;
-            const t = e.target.closest('[data-range],[data-more],[data-side],[data-kind],#chgMore,[data-del],[data-filter],[data-pick],[data-code],[data-broker]'); if (!t) return;
+            const t = e.target.closest('[data-range],[data-stat],[data-more],[data-side],[data-kind],#chgMore,[data-del],[data-filter],[data-pick],[data-code],[data-broker]'); if (!t) return;
             const d = t.dataset;
             if (t.id === 'chgMore') { chgLimit += 100; renderChanges(); }
             else if (d.range) { homeRange = +d.range; renderFeed(); }
+            else if (d.stat) { homeKind = homeKind === d.stat ? '' : d.stat; renderFeed(); }
             else if (d.more) { feedOpen.has(d.more) ? feedOpen.delete(d.more) : feedOpen.add(d.more); renderFeed(); }
             else if (d.side) { sideKind = d.side; loadCatalog(); }
             else if (d.kind) { chgKind = d.kind; chgLimit = 100; renderChanges(); }

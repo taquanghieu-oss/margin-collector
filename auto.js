@@ -159,7 +159,7 @@
           await refresh();
           const fresh = Object.entries(last.brokers || {}).filter(([, x]) => x.ok && x.isNew).map(([b]) => b);
           const failed = Object.entries(last.brokers || {}).filter(([, x]) => !x.ok).map(([b]) => b);
-          return say((fresh.length ? '✅ Quét xong, danh mục mới: ' + fresh.join(', ') : '✅ Quét xong, không có danh mục mới') + (failed.length ? '. Lỗi: ' + failed.join(', ') : ''));
+          return say((fresh.length ? '✅ Quét xong, danh mục mới: ' + fresh.join(', ') : '✅ Quét xong, không có danh mục mới') + (failed.length ? `. Chưa lấy được ${failed.join(', ')}, vẫn giữ bản đã lưu` : ''));
         }
       }
       say('⚠️ Quá 15 phút chưa thấy kết quả. Xem tại tab Actions trên GitHub.');
