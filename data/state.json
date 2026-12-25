@@ -95,10 +95,50 @@
    "name": "YSVN_MarginStock_20261225.pdf",
    "url": "https://yuanta.com.vn/wp-content/uploads/2026/12/YSVN_MarginStock_20261225.pdf",
    "at": "2026-12-24T09:24:30.167Z"
+  },
+  {
+   "id": "Mirae Asset-b6630e013117",
+   "broker": "Mirae Asset",
+   "kind": "pdf",
+   "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
+   "url": "https://www.masvn.com/api/attachment/file/1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
+   "at": "2026-12-25T03:59:48.818Z"
+  },
+  {
+   "id": "KBSV-54f8c877535b",
+   "broker": "KBSV",
+   "kind": "text",
+   "name": "KBSV 11.12.2026",
+   "url": "https://www.kbsec.com.vn/vi/danh-muc-co-phieu-ky-quy.htm",
+   "at": "2026-12-25T03:59:48.818Z"
+  },
+  {
+   "id": "LPBS-b532b26f44d1",
+   "broker": "LPBS",
+   "kind": "pdf",
+   "name": "LPBS 14.12.2026.pdf",
+   "url": "https://www.lpbs.com.vn/upload/files/261214%20_%20Danh%20muc%20GDKQ.pdf",
+   "at": "2026-12-25T03:59:48.818Z"
+  },
+  {
+   "id": "VikkiBankS-934701b98ea0",
+   "broker": "VikkiBankS",
+   "kind": "pdf",
+   "name": "VikkiBankS 03.12.2026.pdf",
+   "url": "https://vikkibanks.vn/Data/Sites/1/media/files/ds-ck-giao-dich-ky-quy/web_danh_muc_ap_dung_03_12_2026.pdf",
+   "at": "2026-12-25T03:59:48.818Z"
+  },
+  {
+   "id": "EVS-6023ea34f1d1",
+   "broker": "EVS",
+   "kind": "text",
+   "name": "EVS 03.12.2026",
+   "url": "https://www.eves.com.vn/san-pham-dich-vu/giao-dich-ky-quy/danh-muc-ky-quy/",
+   "at": "2026-12-25T03:59:48.818Z"
   }
  ],
  "last": {
-  "at": "2026-12-25T03:28:42.843Z",
+  "at": "2026-12-25T03:59:48.818Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -129,8 +169,10 @@
     "notes": []
    },
    "Mirae Asset": {
-    "ok": false,
-    "error": "Trang trả lỗi 500: https://masvn.com/article/chung-khoan-mirae-asset-cap-nhat-danh-muc-chung-khoan-duoc-giao-dich-ky-quy-va-gia-chanmirae-asset-securities-viet-nam-jsc-update-on-the-margin-trading-securities-list-1088488"
+    "ok": true,
+    "isNew": true,
+    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
+    "notes": []
    },
    "MBS": {
     "ok": true,
@@ -160,6 +202,30 @@
     "ok": true,
     "isNew": false,
     "name": "Kafi 17.11.2026.pdf",
+    "notes": []
+   },
+   "KBSV": {
+    "ok": true,
+    "isNew": true,
+    "name": "KBSV 11.12.2026",
+    "notes": []
+   },
+   "LPBS": {
+    "ok": true,
+    "isNew": true,
+    "name": "LPBS 14.12.2026.pdf",
+    "notes": []
+   },
+   "VikkiBankS": {
+    "ok": true,
+    "isNew": true,
+    "name": "VikkiBankS 03.12.2026.pdf",
+    "notes": []
+   },
+   "EVS": {
+    "ok": true,
+    "isNew": true,
+    "name": "EVS 03.12.2026",
     "notes": []
    }
   }
