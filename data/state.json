@@ -138,7 +138,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-26T06:08:56.392Z",
+  "at": "2026-12-26T07:48:47.831Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -169,10 +169,8 @@
     "notes": []
    },
    "Mirae Asset": {
-    "ok": true,
-    "isNew": false,
-    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
-    "notes": []
+    "ok": false,
+    "error": "Trang trả lỗi 500: https://masvn.com/article/chung-khoan-mirae-asset-cap-nhat-danh-muc-chung-khoan-duoc-giao-dich-ky-quy-va-gia-chanmirae-asset-securities-viet-nam-jsc-update-on-the-margin-trading-securities-list-1088488"
    },
    "MBS": {
     "ok": false,
