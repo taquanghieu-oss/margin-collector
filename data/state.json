@@ -138,7 +138,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-28T01:03:58.881Z",
+  "at": "2026-12-28T06:09:10.034Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -163,10 +163,8 @@
     ]
    },
    "VPS": {
-    "ok": true,
-    "isNew": false,
-    "name": "VPS 11.2026",
-    "notes": []
+    "ok": false,
+    "error": "Trang không trả lời sau 90 giây"
    },
    "Mirae Asset": {
     "ok": true,
@@ -230,9 +228,9 @@
    }
   }
  },
- "toolVersion": 16,
+ "toolVersion": 19,
  "ref": {
-  "at": "2026-12-28T01:03:58.881Z",
+  "at": "2026-12-28T06:09:10.034Z",
   "url": "https://reviewchungkhoan.com/margin/",
   "items": [
    {
@@ -403,6 +401,72 @@
     "t": "Đổi giá chặn",
     "v": "19.000 → 17.100 đ"
    }
-  ]
+  ],
+  "lists": {
+   "ACBS": {
+    "d": "2026-11-16",
+    "slug": "acbs"
+   },
+   "DNSE": {
+    "d": "2026-10-10",
+    "slug": "dnse"
+   },
+   "FPTS": {
+    "d": "2026-12-15",
+    "slug": "fpts"
+   },
+   "HSC": {
+    "d": "2026-10-05",
+    "slug": "hsc"
+   },
+   "Kafi": {
+    "d": "2026-11-17",
+    "slug": "kafi"
+   },
+   "KBSV": {
+    "d": "2026-12-11",
+    "slug": "kbsv"
+   },
+   "KIS": {
+    "d": "2026-12-01",
+    "slug": "kis"
+   },
+   "MBS": {
+    "d": "2026-12-14",
+    "slug": "mbs"
+   },
+   "Mirae Asset": {
+    "d": "2026-12-18",
+    "slug": "mirae-asset"
+   },
+   "SSI": {
+    "d": "2026-12-11",
+    "slug": "ssi"
+   },
+   "TCBS": {
+    "d": "2026-12-28",
+    "slug": "tcbs"
+   },
+   "Vietcap": {
+    "d": "2026-09-04",
+    "slug": "vietcap"
+   },
+   "VNDIRECT": {
+    "d": "2026-12-22",
+    "slug": "vndirect"
+   },
+   "VPBankS": {
+    "d": "2026-10-21",
+    "slug": "vpbanks"
+   },
+   "VPS": {
+    "d": "2026-12-03",
+    "slug": "vps"
+   },
+   "Yuanta": {
+    "d": "2026-10-30",
+    "slug": "yuanta"
+   }
+  }
  }
 }
