@@ -73,9 +73,9 @@ const FILES = 'data/files/', AT_ONCE = 4, LIMIT = +process.env.LIMIT || 90; // s
     if (ok) { i.kind = 'md'; fs.unlinkSync(FILES + i.id); }
     console.log('chuyen', i.id, ok ? 'OK' : 'GIU PDF');
   }
-  // Tham khảo: thay đổi 7 ngày gần nhất của các công ty chưa tự lấy được, trích kèm nguồn. Mỗi ngày chỉ đọc một lần; bị từ chối thì thôi.
+  // Máy nhắc: xem công ty nào có danh mục mới hơn bản đang lưu. Đọc một trang, mỗi ngày một lần; bị từ chối thì thôi. Không dùng làm số liệu.
   const REF = process.env.REF_URL || 'https://reviewchungkhoan.com/margin/', day = t => new Date(t + 7 * 36e5).toISOString().slice(0, 10), today = day(Date.now());
-  if (!state.ref || day(Date.parse(state.ref.at)) !== today) {
+  if (!state.ref?.lists || day(Date.parse(state.ref.at)) !== today) {
     const ctx = await browser.newContext({ locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
     try {
       const page = await ctx.newPage(), res = await page.goto(REF, { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -84,8 +84,16 @@ const FILES = 'data/files/', AT_ONCE = 4, LIMIT = +process.env.LIMIT || 90; // s
       if (!all.length) throw new Error('Không thấy bảng thay đổi, có thể trang đã đổi cấu trúc');
       const WANT = [[/^vndirect/i, 'VNDIRECT'], [/^ssi\b/i, 'SSI'], [/^tcbs/i, 'TCBS'], [/^vpbank/i, 'VPBankS'], [/^hsc/i, 'HSC'], [/^acbs/i, 'ACBS'], [/^vix/i, 'VIX']], from = day(Date.now() - 7 * 864e5);
       const items = all.map(x => ({ ...x, b: WANT.find(([re]) => re.test(x.b))?.[1] })).filter(x => x.b && /^[A-Z0-9]{3,10}$/.test(x.c) && /^\d{4}-\d\d-\d\d$/.test(x.d) && x.d >= from && x.t);
-      state.ref = { at: result.at, url: REF, items };
-      console.log('tham khao', items.length + '/' + all.length);
+      const SLUG = { vndirect: 'VNDIRECT', ssi: 'SSI', tcbs: 'TCBS', vpbanks: 'VPBankS', hsc: 'HSC', acbs: 'ACBS', vix: 'VIX', vps: 'VPS', dnse: 'DNSE', fpts: 'FPTS', kafi: 'Kafi', kbsv: 'KBSV', kis: 'KIS', mbs: 'MBS', 'mirae-asset': 'Mirae Asset', vietcap: 'Vietcap', yuanta: 'Yuanta', lpbs: 'LPBS', evs: 'EVS', vikkibanks: 'VikkiBankS' };
+      const raw = await page.$$eval('a[href*="/margin/ctck/"]', l => l.map(a => [a.getAttribute('href'), ((/\d\s*mã/.test(a.textContent) ? a : a.closest('li')) || a).textContent.replace(/\s+/g, ' ').trim()]));
+      const lists = {};
+      for (const [href, text] of raw) {
+        const slug = href.match(/ctck\/([^/?#]+)/)?.[1], m = text.match(/\d+\s*mã\D{0,6}(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/), b = SLUG[slug]; if (!m || !b) continue;
+        const iso = y => `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`, y = +(m[3] || today.slice(0, 4)); // trang không ghi năm: ngày ở tương lai xa là của năm trước
+        lists[b] = { d: !m[3] && iso(y) > day(Date.now() + 20 * 864e5) ? iso(y - 1) : iso(y), slug };
+      }
+      state.ref = { at: result.at, url: REF, items, lists };
+      console.log('may nhac', Object.keys(lists).length + ' cong ty,', items.length + '/' + all.length + ' thay doi');
     } catch (e) { result.refError = e.message.split('\n')[0]; console.log('tham khao loi', result.refError); }
     finally { await ctx.close(); }
   }

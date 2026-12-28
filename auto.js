@@ -122,7 +122,7 @@
       const d = done();
       // Bản mới nhất của mỗi công ty đang bị giữ lại, kể cả khi lần quét gần nhất bị lỗi
       const newest = Object.fromEntries(items.map(i => [i.broker, i]));
-      window.autoState = { ref: s.ref, scan: s.last?.brokers || {}, held: Object.values(newest).filter(i => d[i.id]?.held && !alreadySaved(i)).map(i => ({ id: i.id, broker: i.broker, name: i.name, reason: d[i.id].held })) };
+      window.autoState = { ref: s.ref, links: Object.fromEntries(s.items.map(i => [i.broker, i.url])), scan: s.last?.brokers || {}, held: Object.values(newest).filter(i => d[i.id]?.held && !alreadySaved(i)).map(i => ({ id: i.id, broker: i.broker, name: i.name, reason: d[i.id].held })) };
       document.getElementById('autoWhen').textContent = s.last ? 'Quét lúc ' + new Date(s.last.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : 'Chưa quét lần nào';
       loadCatalog();
     } catch { document.getElementById('autoWhen').textContent = '❌ Không đọc được dữ liệu thu thập'; }
@@ -132,7 +132,13 @@
   const TOKEN = 'collectorToken';
   const API = 'https://api.github.com/repos/taquanghieu-oss/margin-collector/actions/workflows/collect.yml/dispatches';
   const button = document.getElementById('autoUpdate');
-  const say = m => { document.getElementById('autoMsg').textContent = m; };
+  // Đang quét: thanh chạy. Xong và không lỗi: thông báo tự ẩn sau 12 giây. Có lỗi thì giữ lại đến lần quét sau.
+  let hide;
+  const say = m => {
+    const el = document.getElementById('autoMsg'); el.textContent = m; clearTimeout(hide);
+    document.getElementById('autoBar').classList.toggle('busy', m.startsWith('⏳'));
+    if (m.startsWith('✅') && !/Chưa lấy được|danh mục mới:/.test(m)) hide = setTimeout(() => { el.textContent = ''; }, 12000);
+  };
   const lastAt = async () => (await (await fetch('state.json?t=' + Date.now(), { cache: 'no-store' })).json()).last;
 
   async function update() {
@@ -152,7 +158,7 @@
       localStorage.setItem(TOKEN, token);
       const start = Date.now();
       while (Date.now() - start < 15 * 60000) {
-        say(`⏳ Đang quét… ${Math.round((Date.now() - start) / 1000)} giây (thường vài phút, cứ để trang mở)`);
+        say(`⏳ Đang quét… ${Math.round((Date.now() - start) / 1000)} giây (thường 2-3 phút, cứ để trang mở)`);
         await new Promise(r => setTimeout(r, 15000));
         const last = await lastAt().catch(() => null);
         if (last && last.at !== before) {

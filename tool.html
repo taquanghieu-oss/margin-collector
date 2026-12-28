@@ -85,9 +85,28 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
 .many table{table-layout:fixed;min-width:330px}.many td:first-child{width:17%}.many td:last-child{width:45%}@media(max-width:599px){.many td{padding-inline:4px}.many td:last-child{white-space:normal}}
 .quiet{padding:26px 8px}
 #feed{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 14px;box-shadow:0 1px 3px rgba(17,41,94,.06)}
-#rest,#handBox{margin-top:18px}#overviewTable,#handChips{display:flex;flex-wrap:wrap;gap:8px}
+
 .firm.none{background:#fff;border:1px dashed #98a2b8;text-decoration:none;border-radius:6px}
 .firm{border-radius:10px;border:1px solid transparent}.firm:hover{border-color:var(--blue);filter:none}.firm{background:var(--soft);color:var(--ink);text-align:left;padding:9px 13px;min-height:44px}.firm small{color:var(--mute);display:block;font-size:12px}.firm.w{background:var(--warnbg)}.firm.b{background:var(--downbg)}
+#remind{background:#e6eeff;border:1px solid #b9cdfb;border-radius:14px;padding:16px 18px 12px;margin-bottom:18px}#remind h2{color:var(--navy);margin-bottom:4px}
+.rm-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding:11px 0;border-top:1px solid #c9d8fb}.rm-row:first-of-type{border-top:0}.rm-row>div:first-child{flex:1 1 280px}.rm-row small{color:var(--mute);font-size:13.5px}
+.rm-act{display:flex;flex-wrap:wrap;gap:6px}.rm-act .btn{background:#fff;border:1px solid #b9cdfb;border-radius:6px;padding:8px 14px;text-decoration:none;color:var(--blue)}#remind p{font-size:13px;margin-top:6px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.srcs .firm{display:block;border-radius:10px;text-decoration:none;padding:11px 14px;border:1px solid transparent;width:100%}.srcs .firm.none{border:1px dashed #98a2b8}.srcs .firm:hover{border:1px solid var(--blue)}
+.srcs small{font-size:13px!important;margin-top:2px}.srcs .new{color:#b80a22!important;font-weight:600}.srcs .go{color:var(--blue)!important}#fillNote:empty{display:none}#fillNote{background:#e6eeff;color:var(--navy);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+/* mo tai cho: cac cong ty khac dang de ma nay the nao */
+.peek{display:grid;grid-template-rows:1fr;background:#f3f6fc;border-radius:12px;margin:0 0 14px;animation:open .2s ease-out}
+.peek>div{padding:14px 16px;min-width:0}.peek p{margin-bottom:10px;font-size:14px}.many td .peek{margin:4px 0 8px}
+.peek ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px}.peek li{background:#fff;border:1px solid var(--line)!important;border-radius:8px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.peek li b{margin-left:6px}.peek li.me{border-color:var(--blue)!important;color:var(--blue)}.peek li.z{color:var(--mute)}
+[data-peek]{cursor:pointer}[data-peek][aria-expanded=true]{background:#f3f6fc}.one[aria-expanded=true]{border-radius:12px 12px 0 0}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}}
+.content.active{animation:open .18s ease-out}
+.tab-btn,.seg button,.stat,.firm,.one,.side button{transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s}
+button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+/* dang quet: thanh chay lien tuc, khong gia vo biet con bao nhieu phan tram */
+#autoBar.busy::after{content:'';order:10;flex:1 0 100%;height:4px;min-height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#ffc83d,transparent) 0/40% 100% no-repeat rgba(255,255,255,.2);animation:run 1.3s linear infinite}
+@keyframes run{from{background-position:-60% 0}to{background-position:160% 0}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 /* tab Danh muc hai khung */
 .split{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
 .side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
@@ -120,11 +139,10 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
     <div class="hero"><div><h1 id="homeTitle"></h1><p id="ready" role="status"></p><p id="refNote"></p></div>
       <div class="seg" id="homeRange" role="group" aria-label="Khoảng thời gian"><button data-range="0">Hôm nay</button><button data-range="7">7 ngày</button><button data-range="30">30 ngày</button><button data-range="9999">Tất cả</button></div></div>
     <details class="notice" id="noticeBox" hidden><summary id="noticeTitle"></summary><ul id="notices"></ul></details>
+    <div id="remind" hidden></div>
     <div id="stats" role="group" aria-label="Lọc theo loại thay đổi"></div>
     <div id="feed"></div>
     <div id="hotCard" class="panel" hidden style="margin-top:18px"><h2>Mã được nhiều công ty cùng thay đổi</h2><div id="hot"></div></div>
-    <div id="rest" class="panel"><h2>Các công ty đang theo dõi</h2><p class="hint" id="restNote"></p><div id="overviewTable"></div></div>
-    <div id="handBox" class="panel"><h2>Công ty cần nạp tay</h2><p class="hint">Tool chưa tự lấy được danh mục của các công ty này. Xem <a href="https://reviewchungkhoan.com/margin/" target="_blank" rel="noopener">thay đổi mới trên reviewchungkhoan</a>, nếu có thì tải danh mục gốc rồi <a href="#" onclick="switchTab('upload');return false">nạp file</a>. Nạp xong tool tự so sánh như các công ty khác.</p><div id="handChips"></div></div>
   </div>
   <div id="changes" class="content">
     <div class="card"><h2>Thay đổi danh mục mới nhất</h2>
@@ -134,10 +152,6 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
       <div class="scroll" id="chgTable"></div>
       <button class="btn-secondary" id="chgMore" style="margin-top:12px" hidden></button>
       <p class="hint" id="chgNote" style="margin:12px 0 0"></p></div>
-    <div class="card"><h2>Công ty cần kiểm tra tay</h2>
-      <p class="hint">Trang của các công ty này tool chưa tự lấy được. Xem <a href="https://reviewchungkhoan.com/margin/" target="_blank" rel="noopener">thay đổi mới nhất trên reviewchungkhoan</a> để biết có gì mới, rồi nạp danh mục gốc ở tab "Nạp file".</p>
-      <div class="scroll"><table><thead><tr><th>Công ty</th><th>Bản đang lưu</th><th>Tình trạng</th><th>Nguồn gốc</th></tr></thead><tbody id="handList"></tbody></table></div>
-    </div>
   </div>
   <div id="catalog" class="content"><div class="split">
     <div class="side"><div class="chips" id="sideKinds"></div><div id="catalogSelector"></div></div><div id="catalogContent"></div>
@@ -155,8 +169,13 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
     <button onclick="exportToExcel()">Xuất Excel</button><div id="exportStatus" style="margin-top:12px"></div>
   </div></div>
   <div id="upload" class="content">
+    <div class="card"><h2>1. Lấy danh mục gốc</h2>
+      <p class="hint">Bấm vào công ty: link gốc mở ở tab mới và tên công ty được điền sẵn ở bước 2.</p>
+      <h3>Cần nạp tay</h3><div id="handChips" class="srcs"></div>
+      <details style="margin-top:14px"><summary style="font-weight:600;padding:8px 0">Công ty tool đã tự quét <span class="mute" style="font-weight:400">(chỉ cần khi muốn nạp lại)</span></summary><div id="overviewTable" class="srcs" style="margin-top:6px"></div></details></div>
     <div class="card">
-      <h2>Nạp danh mục</h2>
+      <h2>2. Nạp vào tool</h2>
+      <p id="fillNote" role="status"></p>
       <div id="drop"><p style="margin-bottom:8px">Kéo thả file PDF vào đây, hoặc</p>
         <input type="file" id="pdfFileInput" accept="application/pdf" onchange="handlePdfSelect(event)" style="display:none">
         <button onclick="document.getElementById('pdfFileInput').click()">Chọn file PDF</button>
@@ -1044,7 +1063,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                 // giá cho vay, TL cho vay) — đây là dấu hiệu mã không còn chính sách margin nào.
                 // Nếu CHỈ cột TL cho vay về 0% mà giá/TL TSĐB vẫn còn giá trị, nghĩa là broker
                 // chỉ ngừng cho vay MỚI — mã vẫn còn trong danh mục (hiển thị 0%), không được xóa.
-                const allZero = m[3] === '0' && m[4] === '0' && m[5] === '0' && m[6] === '0';
+                const allZero = [m[3], m[4], m[5], m[6]].every(x => /^0%?$/.test(x));
                 if (allZero) {
                     if (seenMap.has(code)) {
                         const idx = seenMap.get(code);
@@ -1635,7 +1654,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             SSI: 'https://www.ssi.com.vn/khach-hang-ca-nhan/giao-dich-ky-quy',
             VNDIRECT: 'https://www.vndirect.com.vn/dich-vu-chung-khoan/san-pham-dich-vu/margin/danh-muc-ky-quy/',
             VPBankS: 'https://www.vpbanks.com.vn/quan-he-co-dong?category=danh-muc-ky-quy',
-            TCBS: 'https://www.tcbs.com.vn/ca-nhan/co-phieu-istock/vay-ky-quy-margin/han-muc-vay-ky-quy/',
+            TCBS: 'https://statics.tcbs.com.vn/margin/Danh_muc_cho_vay_ky_quy.xlsx',
             HSC: 'https://www.hsc.com.vn/vi/danh-sach-chung-khoan-duoc-phep-giao-dich',
             ACBS: 'https://acbs.com.vn/cong-bo-thong-tin/theo-ngay',
             VIX: 'https://vixs.vn/ho-tro/danh-sach-ky-quy'
@@ -1681,17 +1700,12 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             const vers = {}; Object.values(getHistory()).forEach(a => a.forEach(e => (vers[e.b] = vers[e.b] || new Set()).add(e.d)));
             const single = Object.keys(data).filter(b => data[b].length < 2 && (vers[b]?.size || 0) < 2);
             document.getElementById('chgNote').textContent = single.length ? `Mới có một bản nên chưa so sánh được: ${single.sort().join(', ')}. Khi có bản mới, thay đổi sẽ tự hiện ở đây.` : '';
-            const key = b => Object.keys(data).find(k => normalizeBrokerAlias(k) === normalizeBrokerAlias(b));
-            document.getElementById('handList').innerHTML = Object.entries(HAND).map(([b, u]) => {
-                const k = key(b), v = k && latestOf(data[k])[0], age = v && ageDays(v.confirmed || v.date);
-                return `<tr><td><strong>${esc(b)}</strong></td><td>${v ? viDate(v.confirmed || v.date) : '<span class="mute">Chưa nạp</span>'}</td><td>${!v ? '<span class="pill warn">Cần nạp</span>' : age > 31 ? `<span class="pill warn">Cũ ${age} ngày</span>` : '<span class="pill ok">Trong 31 ngày</span>'}</td><td><a href="${esc(u)}" target="_blank" rel="noopener">Mở trang danh mục</a></td></tr>`;
-            }).join('');
         }
 
 
 
         // ===== TIỆN ÍCH V11 =====
-        const PARSER_VERSION = 16; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const PARSER_VERSION = 19; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
@@ -1769,13 +1783,25 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             return out;
         }
 
+        // Thẻ công ty trong tab Nạp file: bấm là mở link gốc và điền sẵn tên công ty
+        function sourceCard(b, url, lv, saved, newDate) {
+            const ok = /^https?:/.test(url || ''), how = !ok ? 'Chưa có link, bấm để điền tên' : /\.pdf($|\?)|export=download|froala\/files/i.test(url) ? 'Tải PDF ↗' : /\.xlsx?($|\?)/i.test(url) ? 'Tải Excel, rồi copy và dán ↗' : /HSC|VPS|KBSV|EVS/.test(b) ? 'Mở bảng, copy rồi dán ↗' : 'Mở trang, tải bản mới nhất ↗';
+            const inner = `<strong>${esc(b)}</strong><small>${esc(saved)}</small>${newDate ? `<small class="new">Có bản mới ${viDate(newDate)}</small>` : ''}<small class="go">${how}</small>`;
+            return ok ? `<a class="firm ${lv}" data-fill="${esc(b)}" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<button class="firm ${lv}" data-fill="${esc(b)}">${inner}</button>`;
+        }
+        function fillBroker(b) {
+            const s = document.getElementById('brokerSelect'); s.value = b; s.dispatchEvent(new Event('input', { bubbles: true }));
+            document.getElementById('fillNote').textContent = `Đang nạp cho ${b}. Tải file xong thì kéo PDF vào đây; nếu là Excel hoặc bảng web thì copy rồi dán vào ô Nội dung.`;
+        }
+
         // ===== TỔNG QUAN =====
         function renderOverview() {
             const data = getData(), names = Object.keys(data).sort((a, b) => isOwn(b) - isOwn(a) || a.localeCompare(b));
             const auto = window.autoState || { scan: {}, held: [] }, notes = [], hot = {};
             const add = (lv, b, t, extra = '') => notes.push([lv, `<li><span class="pill ${lv}">${esc(b)}</span><span>${t}</span>${extra}</li>`, b]);
             auto.held.forEach(h => add('bad', h.broker, `Có bản mới nhưng chưa lưu: ${esc(h.reason)}. <span class="mute">${esc(h.name)}</span>`, `<button data-force="${esc(h.id)}">Xem và lưu bản này</button>`));
-            const handKey = b => Object.keys(HAND).some(h => h.toLowerCase() === b.toLowerCase()), hand = [];
+            const hand = [], newer = Object.fromEntries(reminders().map(x => [x.b, x.d])), listed = b => auto.ref?.lists?.[b]?.d;
+            const handOf = b => Object.keys(HAND).find(h => normalizeBrokerAlias(h) === normalizeBrokerAlias(b));
             const rows = names.map(b => {
                 const [v, prev] = latestOf(data[b]); if (!v) return '';
                 const d = diffVersions(prev, v), age = ageDays(v.confirmed || v.date), prob = versionProblems(v), scan = auto.scan[b];
@@ -1787,17 +1813,15 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
                 [['added', '+'], ['changed', '±'], ['removed', '−']].forEach(([k, s]) => d[k].forEach(x => (hot[x.code] = hot[x.code] || []).push([b, s, x])));
                 const st = prob.length ? ['bad', 'Cần kiểm tra'] : auto.held.some(h => h.broker === b) ? ['bad', 'Có bản chờ duyệt'] : age > STALE_DAYS ? ['warn', 'Cũ'] : checkLevel(v) === 2 ? ['ok', `Khớp ${v.check.cross.n}/${v.stocks.length}`] : checkLevel(v) ? ['ok', `Đủ số thứ tự 1–${v.check.max}`] : ['warn', 'Chưa kiểm được'];
                 const lv = st[0] === 'bad' ? 'b' : st[0] === 'warn' || notes.some(n => n[2] === b) ? 'w' : '';
-                const chip = `<button class="firm ${lv}" data-broker="${esc(b)}" title="${esc(st[1])}">${brokerHasUnseenChanges(b, data[b]) ? '<span class="dot" title="Có thay đổi chưa xem"></span>' : ''}<strong>${esc(b)}</strong><small>${v.stocks.length} mã, ${viDate(v.confirmed || v.date).slice(0, 5)}</small></button>`;
-                if (!handKey(b)) return chip;
+                const h = handOf(b), chip = sourceCard(b, h ? HAND[h] : auto.links?.[b], lv, `Đang lưu ${viDate(v.confirmed || v.date)}, ${v.stocks.length} mã`, newer[h || b]);
+                if (!h) return chip;
                 hand.push(chip); return '';
             }).join('');
             Object.keys(auto.scan).filter(b => !data[b] && !auto.scan[b].ok).forEach(b => add('bad', b, 'Chưa lấy được danh mục nào. ' + esc(auto.scan[b].error)));
             notes.sort((a, b) => (a[0] === 'bad' ? 0 : 1) - (b[0] === 'bad' ? 0 : 1));
             document.getElementById('notices').innerHTML = notes.map(n => n[1]).join('');
             document.getElementById('overviewTable').innerHTML = rows || '<p class="mute">Chưa có dữ liệu. Vào "Nạp file" để bắt đầu.</p>';
-            document.getElementById('handChips').innerHTML = hand.join('') + Object.entries(HAND).filter(([h]) => !names.some(b => b.toLowerCase() === h.toLowerCase())).map(([h, u]) => `<a class="firm none" href="${esc(u)}" target="_blank" rel="noopener"><strong>${esc(h)}</strong><small>${(n => n ? `${n} thay đổi, nên nạp bản gốc` : 'Chưa nạp, mở trang gốc')(refChanges().filter(x => x.b === h).length)}</small></a>`).join('');
-            const single = names.filter(b => data[b].length < 2 && !data[b][0]?.confirmed).length;
-            document.getElementById('restNote').textContent = 'Bấm vào một công ty để xem danh mục.' + (single ? ` ${single} công ty mới có một bản nên chưa so sánh được.` : '');
+            document.getElementById('handChips').innerHTML = hand.join('') + Object.keys(HAND).filter(h => !names.some(b => handOf(b) === h && latestOf(data[b])[0])).map(h => sourceCard(h, HAND[h], 'none', 'Chưa nạp bản nào' + (listed(h) && !newer[h] ? `, mới nhất ${viDate(listed(h))}` : ''), newer[h])).join('');
             const bad = names.filter(b => { const v = latestOf(data[b])[0]; return v && (versionProblems(v).length || !checkLevel(v)); }), wait = [...new Set(auto.held.map(h => h.broker))].filter(b => !bad.includes(b));
             const box = document.getElementById('noticeBox'), who = [...new Set(notes.map(n => n[2]))]; box.hidden = !notes.length && !bad.length; box.classList.toggle('isbad', !!bad.length);
             document.getElementById('noticeTitle').textContent = (bad.length ? `Chưa nên dùng báo cáo: ${bad.join(', ')}. ` : '') + (who.length ? `${who.length} công ty cần xem lại: ${who.join(', ')}` : 'Chưa có kết quả tự kiểm tra, nên nạp lại PDF');
@@ -1827,8 +1851,16 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         // Thay đổi tham khảo (reviewchungkhoan) của công ty chưa tự lấy được. Chỉ để hiển thị, không ghi vào danh mục, lịch sử hay Excel.
         function refChanges() {
             const ref = window.autoState?.ref, data = getData(); if (!ref?.items) return [];
-            const own = {}; Object.keys(data).forEach(b => { const v = latestOf(data[b])[0]; if (v) own[b.toLowerCase()] = v.confirmed || v.date; });
-            return ref.items.filter(x => ageDays(x.d) <= 7 && !((own[x.b.toLowerCase()] || '') >= x.d)); // đã nạp bản gốc của ngày đó thì dùng kết quả tự so sánh
+            const own = {}; Object.keys(data).forEach(b => { const v = latestOf(data[b])[0]; if (v) own[b.toLowerCase()] = v; });
+            const mine = new Set(collectChanges().filter(x => ageDays(x.d) <= 21).map(x => x.b.toLowerCase() + '|' + x.c));
+            // Đã có danh mục gốc của ngày đó: tool tự thấy rồi thì không nhắc lại; chưa thấy thì vẫn hiện, kèm kết quả đối chiếu với danh mục đang lưu
+            return ref.items.filter(x => ageDays(x.d) <= 7).map(x => {
+                const v = own[x.b.toLowerCase()], at = v && (v.confirmed || v.date); if (!(at >= x.d)) return { ...x, note: 'Tham khảo, chưa đối chiếu bản gốc' };
+                const s = v.stocks.find(k => k['Mã CK'] === x.c), f = /giá/i.test(x.t) ? 'Giá chặn' : 'Tỷ lệ cho vay', n = t => numericValue(String(t ?? '').replace(/\s*đ$/, '').replace(/(\d)\.(?=\d{3})/g, '$1,'));
+                const ok = /loại/i.test(x.t) ? !s : !!s && n(x.v.split('→').pop()) === numericValue(s[f]);
+                if (ok && mine.has(x.b.toLowerCase() + '|' + x.c)) return null;
+                return { ...x, ok, at, note: ok ? `Tham khảo, khớp danh mục đang lưu ngày ${viDate(at)}` : `Tham khảo, CHƯA KHỚP: danh mục ngày ${viDate(at)} ${s ? 'đang ghi ' + f.toLowerCase() + ' ' + (s[f] || 'trống') : 'không có mã này'}` };
+            }).filter(Boolean);
         }
         function describeRef(x) {
             const num = s => s.replace(/\s*đ$/, '').replace(/(\d)\.(?=\d{3})/g, '$1,').trim(), m = x.v.split('→').map(num);
@@ -1839,8 +1871,30 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             return { kind: d > 0 ? 'up' : d < 0 ? 'dn' : 'x', what: `${d > 0 ? 'tăng' : d < 0 ? 'giảm' : 'đổi'} ${price ? 'giá chặn' : 'tỷ lệ cho vay'}`, sub: '', val: `<div><s>${esc(m[0])}</s><strong class="${d > 0 ? 'up2' : d < 0 ? 'dn' : ''}">${esc(m[1])}</strong>${price && a && d ? ` <span class="${d > 0 ? 'up2' : 'dn'}">${d > 0 ? 'tăng' : 'giảm'} ${Math.abs((b - a) / a * 100).toFixed(1).replace('.', ',')}%</span>` : ''}</div>` };
         }
         const refLink = c => `<a class="src" href="https://reviewchungkhoan.com/margin/${c ? encodeURIComponent(c.toLowerCase()) + '/' : ''}" target="_blank" rel="noopener">(reviewchungkhoan)</a>`;
+        // Máy nhắc: reviewchungkhoan cho biết công ty nào có danh mục mới hơn bản đang lưu. Chỉ để nhắc nạp file, số liệu luôn lấy từ danh mục gốc.
+        const SEEN = 'marginRemindSeen', seenMap = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch { return {}; } };
+        function reminders() {
+            const ref = window.autoState?.ref, data = getData(), seen = seenMap(), out = []; if (!ref) return out;
+            new Set([...Object.keys(ref.lists || {}), ...(ref.items || []).map(x => x.b)]).forEach(b => {
+                const key = Object.keys(data).find(k => k.toLowerCase() === b.toLowerCase()), v = key && latestOf(data[key])[0], own = v ? v.confirmed || v.date : '';
+                const its = (ref.items || []).filter(x => x.b === b && x.d > own), d = [ref.lists?.[b]?.d || '', ...its.map(x => x.d)].sort().pop(); if (!d || d <= own) return;
+                const hand = b in HAND;
+                const failed = window.autoState.scan?.[b]?.ok === false;
+                if (!hand && (!failed || (own && (Date.parse(d) - Date.parse(own)) / 864e5 <= 7))) return; // công ty tự quét: đã đọc thẳng trang gốc nên chỉ nhắc khi lượt quét bị lỗi
+                if (!own && ageDays(d) > 14) return; // chưa nạp bao giờ và cũng lâu rồi không đổi: để ở mục "Công ty cần nạp tay"
+                if ((seen[b] || '') >= d) return;
+                const rm = its.filter(x => /loại/i.test(x.t)).map(x => x.c), add = its.filter(x => /thêm|bổ sung/i.test(x.t)).map(x => x.c), rest = its.length - rm.length - add.length;
+                out.push({ b, d, own, hand, slug: ref.lists?.[b]?.slug, hint: [rm.length ? 'loại ' + rm.join(', ') : '', add.length ? 'thêm ' + add.join(', ') : '', rest ? `${rest} mã đổi giá chặn hoặc tỷ lệ` : ''].filter(Boolean).join('; ') });
+            });
+            return out.sort((a, b) => b.d.localeCompare(a.d));
+        }
+        function renderReminders() {
+            const l = reminders(), box = document.getElementById('remind'); box.hidden = !l.length;
+            box.innerHTML = !l.length ? '' : `<h2>${l.length} công ty có thể đã đổi danh mục, vui lòng nạp file</h2>` + l.map(x => `<div class="rm-row"><div><b>${esc(x.b)}</b> có danh mục ngày <b>${viDate(x.d)}</b>, ${x.own ? `tool đang lưu bản ${viDate(x.own)}` : 'tool chưa có bản nào'}.${x.hint ? `<br><small>Dấu hiệu: ${esc(x.hint)}.</small>` : ''}${x.hand ? '' : '<br><small>Lượt quét gần nhất không lấy được công ty này.</small>'}</div><div class="rm-act">${x.hand ? `<a class="btn" href="${esc(HAND[x.b])}" target="_blank" rel="noopener">Mở danh mục gốc</a>` : x.slug ? `<a class="btn" href="https://reviewchungkhoan.com/margin/ctck/${esc(x.slug)}/" target="_blank" rel="noopener">Xem nguồn</a>` : ''}<button data-load="${esc(x.b)}">Nạp file</button><button class="btn-secondary" data-seen="${esc(x.b)}" data-d="${x.d}">Đã xem, ẩn</button></div></div>`).join('') + '<p class="mute">Nguồn nhắc: <a href="https://reviewchungkhoan.com/margin/" target="_blank" rel="noopener">reviewchungkhoan</a>, đọc mỗi ngày một lần nên có thể chậm hơn trang gốc. Nạp file xong, dòng nhắc tự mất.</p>';
+        }
         function renderFeed() {
             const all = collectChanges(), hit = all.filter(x => ageDays(x.d) <= homeRange), refs = refChanges().filter(x => ageDays(x.d) <= homeRange), g = new Map();
+            renderReminders();
             const every = [...hit.map(x => ({ ...x, say: describe(x) })), ...refs.map(x => ({ ...x, ref: 1, say: describeRef(x) }))], count = k => every.filter(x => x.say.kind === k).length;
             if (homeKind && !count(homeKind)) homeKind = '';
             every.filter(x => !homeKind || x.say.kind === homeKind).forEach(x => { const k = x.d + '|' + x.b + (x.ref ? '|ref' : ''); g.set(k, [...(g.get(k) || []), x]); });
@@ -1849,14 +1903,32 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             document.getElementById('stats').innerHTML = Object.entries(KIND).filter(([k]) => k !== 'x' || count(k)).map(([k, t]) => `<button class="stat k-${k}${count(k) ? '' : ' zero'}${homeKind === k ? ' on' : ''}" data-stat="${k}" title="${t}" aria-pressed="${homeKind === k}"${count(k) ? '' : ' disabled'}><strong>${count(k)}</strong>${{ rm: 'Bị loại', stop: 'Ngừng vay' }[k] || t}</button>`).join('');
             const label = { 0: 'hôm nay', 7: 'trong 7 ngày qua', 30: 'trong 30 ngày qua', 9999: 'từ khi bắt đầu lưu' }[homeRange];
             document.getElementById('homeTitle').textContent = every.length ? `${every.length} thay đổi ${label}` : `Không có thay đổi ${label}`;
-            document.getElementById('refNote').textContent = refs.length ? `Gồm ${hit.length} do tool tự so sánh và ${refs.length} tham khảo từ reviewchungkhoan (${[...new Set(refs.map(x => x.b))].join(', ')}), chưa đối chiếu danh mục gốc.` : '';
+            document.getElementById('refNote').textContent = refs.length ? `Gồm ${hit.length} do tool tự so sánh và ${refs.length} tham khảo từ reviewchungkhoan (${[...new Set(refs.map(x => x.b))].join(', ')})${(k => k ? `, ${k} thay đổi đã khớp danh mục đang lưu` : ', chưa đối chiếu danh mục gốc')(refs.filter(x => x.ok).length)}.` : '';
             document.querySelectorAll('#homeRange button').forEach(b => { b.classList.toggle('on', +b.dataset.range === homeRange); b.setAttribute('aria-pressed', +b.dataset.range === homeRange); });
             document.getElementById('feed').innerHTML = groups.length ? groups.map(([k, l]) => {
                 const { d, b, ref } = l[0];
-                if (l.length <= 3) return l.map(x => { const t = x.say; return `<div class="one" data-code="${esc(x.c)}"><div class="d">${viDate(d)}</div><button class="c" data-code="${esc(x.c)}">${esc(x.c)}</button><div class="w"><span class="tag k-${t.kind}">${KIND[t.kind]}</span> <b>${esc(b)} ${t.what}</b> ${ref ? refLink(x.c) : ''}<br><small>${ref ? [t.sub, 'Tham khảo, chưa đối chiếu bản gốc'].filter(Boolean).join('. ') : t.sub}</small></div><div class="v">${t.val}</div></div>`; }).join('');
+                if (l.length <= 3) return l.map(x => { const t = x.say; return `<div class="one" data-peek="${esc(x.c)}"><div class="d">${viDate(d)}</div><button class="c" title="Xem các công ty khác">${esc(x.c)}</button><div class="w"><span class="tag k-${t.kind}">${KIND[t.kind]}</span> <b>${esc(b)} ${t.what}</b> ${ref ? refLink(x.c) : ''}<br><small>${ref ? [t.sub, esc(x.note)].filter(Boolean).join('. ') : t.sub}</small></div><div class="v">${t.val}</div></div>`; }).join('');
+                l.sort((x, y) => (y.say.kind === 'rm') - (x.say.kind === 'rm') || (y.say.kind === 'stop') - (x.say.kind === 'stop'));
                 const open = feedOpen.has(k), show = open ? l : l.slice(0, 8); // nhiều thay đổi cùng lúc: gom thành bảng gọn
-                return `<div class="many"><h3>${esc(b)}: ${l.length} thay đổi<span>${viDate(d)}${ref ? ', tham khảo, chưa đối chiếu bản gốc' : ', ' + kindsOf(l)}</span>${ref ? refLink() : ''}</h3><div class="scroll"><table><tbody>${show.map(x => { const t = x.say; return `<tr class="go" tabindex="0" data-code="${esc(x.c)}"><td><strong>${esc(x.c)}</strong></td><td><span class="tag k-${t.kind}">${t.what[0].toUpperCase() + t.what.slice(1)}</span></td><td class="v">${t.val.replace(/<strong/g, '<strong style="font-size:15px"')}</td></tr>`; }).join('')}</tbody></table></div>${l.length > 8 ? `<button class="btn-secondary" style="margin-top:10px" data-more="${esc(k)}">${open ? 'Thu gọn' : `Xem đủ ${l.length} thay đổi`}</button>` : ''}</div>`;
+                return `<div class="many"><h3>${esc(b)}: ${l.length} thay đổi<span>${viDate(d)}${ref ? (l[0].at ? `, tham khảo, ${l.filter(x => x.ok).length}/${l.length} khớp danh mục đang lưu ngày ${viDate(l[0].at)}` : ', tham khảo, chưa đối chiếu bản gốc') : ', ' + kindsOf(l)}</span>${ref ? refLink() : ''}</h3><div class="scroll"><table><tbody>${show.map(x => { const t = x.say; return `<tr class="go" tabindex="0" data-peek="${esc(x.c)}"><td><strong>${esc(x.c)}</strong></td><td><span class="tag k-${t.kind}">${t.what[0].toUpperCase() + t.what.slice(1)}</span>${ref && x.ok === false ? ` <small class="dn">chưa khớp</small>` : ''}</td><td class="v">${t.val.replace(/<strong/g, '<strong style="font-size:15px"')}</td></tr>`; }).join('')}</tbody></table></div>${l.length > 8 ? `<button class="btn-secondary" style="margin-top:10px" data-more="${esc(k)}">${open ? 'Thu gọn' : `Xem đủ ${l.length} thay đổi`}</button>` : ''}</div>`;
             }).join('') : `<div class="quiet">${all.length ? `Lần thay đổi gần nhất: <strong>${esc(all[0].c)}</strong>, ${esc(all[0].b)}, ngày ${viDate(all[0].d)}. <button class="btn-secondary" data-range="9999" style="margin-left:8px">Xem tất cả</button>` : 'Khi một công ty đăng danh mục mới, tool sẽ tự so với bản trước và hiện thay đổi ở đây.'}</div>`;
+        }
+
+        // Bấm một thay đổi: mở ngay bên dưới xem các công ty khác đang để mã đó thế nào, khỏi phải chuyển tab
+        function peekHtml(c) {
+            const data = getData(), l = [], none = [];
+            Object.keys(data).forEach(b => { const v = latestOf(data[b])[0]; if (!v) return; const s = v.stocks.find(x => x['Mã CK'] === c); s ? l.push({ b, l: s['Tỷ lệ cho vay'], p: s['Giá chặn'] }) : none.push(b); });
+            l.sort((a, b) => isOwn(b.b) - isOwn(a.b) || (numericValue(b.l) ?? -1) - (numericValue(a.l) ?? -1) || a.b.localeCompare(b.b));
+            const z = l.filter(x => isZero(x.l)).length;
+            return `<div class="peek"><div><p><strong>${esc(c)}</strong>: ${l.length}/${l.length + none.length} công ty có trong danh mục${z ? `, ${z} công ty để 0%` : ''}.</p><ul>${l.map(x => `<li class="${isOwn(x.b) ? 'me' : isZero(x.l) ? 'z' : ''}">${esc(x.b)}<b>${esc(x.l || 'trống')}</b>${x.p ? `, giá chặn ${esc(x.p)}` : ''}</li>`).join('')}</ul>${none.length && none.length <= 6 ? `<p class="mute">Không có trong danh mục: ${none.map(esc).join(', ')}</p>` : ''}<button class="btn-secondary" data-code="${esc(c)}">Xem lịch sử và so sánh ${esc(c)}</button></div></div>`;
+        }
+        function togglePeek(row) {
+            const next = row.nextElementSibling, open = next?.dataset.peekBox !== undefined;
+            document.querySelectorAll('[data-peek-box]').forEach(e => e.remove()); document.querySelectorAll('[data-peek][aria-expanded]').forEach(e => e.setAttribute('aria-expanded', 'false'));
+            if (open) return;
+            const box = document.createElement(row.matches('tr') ? 'tr' : 'div'); box.dataset.peekBox = '';
+            box.innerHTML = row.matches('tr') ? `<td colspan="3" style="white-space:normal">${peekHtml(row.dataset.peek)}</td>` : peekHtml(row.dataset.peek);
+            row.after(box); row.setAttribute('aria-expanded', 'true');
         }
 
         // ===== DANH MỤC =====
@@ -1941,16 +2013,19 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
         function switchTab(name) {
             document.querySelectorAll('.content').forEach(e => e.classList.toggle('active', e.id === name));
             document.querySelectorAll('.tab-btn').forEach(e => e.classList.toggle('active', e.dataset.tab === name));
-            if (name === 'overview' || name === 'catalog') loadCatalog();
+            if (name === 'overview' || name === 'catalog' || name === 'upload') loadCatalog();
             if (name === 'catalog' && !currentBroker) { const b = document.querySelector('#catalogSelector [data-broker]')?.dataset.broker; if (b) showCatalog(b); }
             if (name === 'changes') renderChanges();
             if (name === 'search') { searchStock(); document.getElementById('searchInput').focus(); }
         }
         document.addEventListener('click', e => {
+            const fill = e.target.closest('[data-fill]'); if (fill) { fillBroker(fill.dataset.fill); return; }
             if (e.target.closest('a')) return;
-            const t = e.target.closest('[data-range],[data-stat],[data-more],[data-side],[data-kind],#chgMore,[data-del],[data-filter],[data-pick],[data-code],[data-broker]'); if (!t) return;
+            const t = e.target.closest('[data-load],[data-seen],[data-range],[data-stat],[data-more],[data-side],[data-kind],#chgMore,[data-del],[data-filter],[data-pick],[data-peek],[data-code],[data-broker]'); if (!t) return;
             const d = t.dataset;
             if (t.id === 'chgMore') { chgLimit += 100; renderChanges(); }
+            else if (d.load) { switchTab('upload'); fillBroker(d.load); document.getElementById('fillNote').scrollIntoView({ block: 'center' }); }
+            else if (d.seen) { try { localStorage.setItem(SEEN, JSON.stringify({ ...seenMap(), [d.seen]: d.d })); } catch {} renderReminders(); }
             else if (d.range) { homeRange = +d.range; renderFeed(); }
             else if (d.stat) { homeKind = homeKind === d.stat ? '' : d.stat; renderFeed(); }
             else if (d.more) { feedOpen.has(d.more) ? feedOpen.delete(d.more) : feedOpen.add(d.more); renderFeed(); }
@@ -1959,6 +2034,7 @@ tbody tr:hover{background:#f7f9fe}tr.go{cursor:pointer}tr.own{background:#fff9e8
             else if (d.del) deleteBroker(d.del);
             else if (d.filter) { catFilter = d.filter; document.querySelectorAll('#catFilters button').forEach(b => b.classList.toggle('on', b === t)); renderCatalogTable(); }
             else if (d.pick) { const i = document.getElementById('searchInput'); i.value = i.value.replace(/[^\s,;]*$/, d.pick); searchStock(); i.focus(); }
+            else if (d.peek) togglePeek(t);
             else if (d.code) openCode(d.code);
             else if (d.broker) { currentBroker = d.broker; switchTab('catalog'); showCatalog(d.broker); }
         });
