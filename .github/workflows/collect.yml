@@ -2,9 +2,9 @@ name: Thu thap danh muc
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 0 * * *'
-    - cron: '43 1 * * *' # du phong: GitHub co ngay bo qua lich 7h17
-    - cron: '7 7 * * *'  # quet lai dau gio chieu
+    - cron: '7 14 * * *'  # 21h07 gio Viet Nam
+    - cron: '33 2 * * *'  # 9h33 gio Viet Nam
+    - cron: '7 8 * * *'   # 15h07 gio Viet Nam
 permissions:
   contents: write
   pages: write
