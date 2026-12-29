@@ -73,9 +73,11 @@ const FILES = 'data/files/', AT_ONCE = 4, LIMIT = +process.env.LIMIT || 90; // s
     if (ok) { i.kind = 'md'; fs.unlinkSync(FILES + i.id); }
     console.log('chuyen', i.id, ok ? 'OK' : 'GIU PDF');
   }
-  // Máy nhắc: xem công ty nào có danh mục mới hơn bản đang lưu. Đọc một trang, mỗi ngày một lần; bị từ chối thì thôi. Không dùng làm số liệu.
-  const REF = process.env.REF_URL || 'https://reviewchungkhoan.com/margin/', day = t => new Date(t + 7 * 36e5).toISOString().slice(0, 10), today = day(Date.now());
-  if (!state.ref?.lists || day(Date.parse(state.ref.at)) !== today) {
+  // Máy nhắc: xem công ty nào có danh mục mới hơn bản đang lưu. Đọc một trang: lịch tự động mỗi ngày một lần, người dùng bấm Cập nhật thì đọc lại; bị từ chối thì thôi. Không dùng làm số liệu.
+  const REF = process.env.REF_URL || 'https://reviewchungkhoan.com/margin/', day = t => new Date(t + 7 * 36e5).toISOString().slice(0, 10), today = day(Date.now()),
+    turn = t => day(t - 15 * 36e5); // một ngày tính từ 15h đến 15h hôm sau: đọc ở lượt quét đầu tiên sau 15h để gom đủ thay đổi trong ngày
+  const byHand = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch';
+  if (byHand || !state.ref?.lists || turn(Date.parse(state.ref.at)) !== turn(Date.now())) {
     const ctx = await browser.newContext({ locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
     try {
       const page = await ctx.newPage(), res = await page.goto(REF, { waitUntil: 'domcontentloaded', timeout: 45000 });
