@@ -135,10 +135,18 @@
    "name": "EVS 03.12.2026",
    "url": "https://www.eves.com.vn/san-pham-dich-vu/giao-dich-ky-quy/danh-muc-ky-quy/",
    "at": "2026-12-25T03:59:48.818Z"
+  },
+  {
+   "id": "Mirae Asset-66edf8e4e19f",
+   "broker": "Mirae Asset",
+   "kind": "md",
+   "name": "1798534142460-DanhmucGDKQcapnhatwebsite2026.12.29.pdf",
+   "url": "https://www.masvn.com/api/attachment/file/1798534142460-DanhmucGDKQcapnhatwebsite2026.12.29.pdf",
+   "at": "2026-12-29T09:12:53.097Z"
   }
  ],
  "last": {
-  "at": "2026-12-29T02:07:13.784Z",
+  "at": "2026-12-29T09:12:53.097Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -163,13 +171,15 @@
     ]
    },
    "VPS": {
-    "ok": false,
-    "error": "Trang không trả lời sau 90 giây"
+    "ok": true,
+    "isNew": false,
+    "name": "VPS 11.2026",
+    "notes": []
    },
    "Mirae Asset": {
     "ok": true,
-    "isNew": false,
-    "name": "1798102409192-DanhmucGDKQcapnhatwebsite2026.12.24.pdf",
+    "isNew": true,
+    "name": "1798534142460-DanhmucGDKQcapnhatwebsite2026.12.29.pdf",
     "notes": []
    },
    "MBS": {
@@ -209,10 +219,8 @@
     "notes": []
    },
    "LPBS": {
-    "ok": true,
-    "isNew": false,
-    "name": "LPBS 14.12.2026.pdf",
-    "notes": []
+    "ok": false,
+    "error": "Trang trả lỗi 403: https://www.lpbs.com.vn/danh-muc-ky-quy-news33"
    },
    "VikkiBankS": {
     "ok": true,
@@ -230,7 +238,7 @@
  },
  "toolVersion": 24,
  "ref": {
-  "at": "2026-12-29T02:07:13.784Z",
+  "at": "2026-12-29T09:12:53.097Z",
   "url": "https://reviewchungkhoan.com/margin/",
   "items": [
    {
