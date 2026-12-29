@@ -146,7 +146,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-29T09:57:40.183Z",
+  "at": "2026-12-29T16:29:34.998Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -183,10 +183,8 @@
     "notes": []
    },
    "MBS": {
-    "ok": true,
-    "isNew": false,
-    "name": "47.Danh-muc-DVTC-ap-dung-tu-14.12.26.pdf",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "FPTS": {
     "ok": true,
@@ -201,10 +199,8 @@
     "notes": []
    },
    "DNSE": {
-    "ok": true,
-    "isNew": false,
-    "name": "DNSE 12-2026.pdf",
-    "notes": []
+    "ok": false,
+    "error": "Trang không trả lời sau 90 giây"
    },
    "Kafi": {
     "ok": true,
