@@ -845,7 +845,7 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
         // Values <=50 are already lending ratios.
         function toLendingRatio(rawPercent) {
             if (!rawPercent) return '';
-            const num = parseInt(String(rawPercent).replace('%', ''), 10);
+            const num = parseFloat(String(rawPercent).replace('%', '').replace(',', '.'));
             if (isNaN(num)) return rawPercent;
             const lending = (num > 50) ? (100 - num) : num;
             return lending + '%';
@@ -1054,9 +1054,10 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
         function parseTCBS(text) {
             const stocks = [];
             const seenMap = new Map();
-            const pat = /^(\d{1,3})\t([A-Z][A-Z0-9]{1,9})\t([\d,]+)\t(\d+%|0)\t([\d,]+)\t(\d+%|0)\t[^\t]*\t[^\t]*\t([^\t]*)\t([^\t]*)\t/mg;
+            const pat = /^ *(\d{1,4}) *\t *([A-Z][A-Z0-9]{1,9}) *\t([^\t\n]*)\t([^\t\n]*)\t([^\t\n]*)\t([^\t\n]*)\t[^\t]*\t[^\t]*\t([^\t]*)\t([^\t]*)\t/mg;
             let m;
             while ((m = pat.exec(text)) !== null) {
+                [3, 5].forEach(k => { m[k] = tcbsNum(m[k]); }); [4, 6].forEach(k => { m[k] = tcbsPct(m[k]); });
                 const code = m[2];
                 const loan = m[6] === '0' ? '0%' : m[6];
                 // "Loại khỏi danh mục" chỉ đúng khi CẢ 4 CỘT đều về 0 (giá TSĐB, TL TSĐB,
@@ -1465,7 +1466,7 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
                     // vì 100−50=50 tự động khớp — không cần tách 2 rule riêng).
                     let loan = '-';
                     if (stock && stock['Tỷ lệ cho vay']) {
-                        const n = parseInt(String(stock['Tỷ lệ cho vay']).replace('%', ''), 10);
+                        const n = parseFloat(String(stock['Tỷ lệ cho vay']).replace('%', ''));
                         if (!isNaN(n)) loan = (100 - n) + '%';
                     } else if (stock) loan = 'Có trong danh mục, chưa công bố tỷ lệ';
                     const price = stock && stock['Giá chặn']      ? stock['Giá chặn']      : '-';
@@ -1743,18 +1744,33 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
             const strings = await xml('xl/sharedStrings.xml'), ss = strings ? all(strings, 'si').map(s => all(s, 't').map(t => t.textContent).join('')) : [];
             const rels = Object.fromEntries(all(await xml('xl/_rels/workbook.xml.rels'), 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/')]));
             return all(await xml('xl/workbook.xml'), 'sheet').map(s => ({ name: s.getAttribute('name').trim(), rows: async () => all(await xml(rels[rid(s)]), 'row').map(r => {
-                const o = {}; all(r, 'c').forEach(c => { const t = c.getAttribute('t'), v = all(c, 'v')[0]?.textContent; o[c.getAttribute('r').replace(/\d+/g, '')] = t === 's' ? ss[+v] : t === 'inlineStr' ? all(c, 't').map(x => x.textContent).join('') : t === 'str' ? v : v === undefined ? '' : +v; }); return o;
+                const o = { _n: r.getAttribute('r') || '?', _hide: /^(1|true)$/.test(r.getAttribute('hidden') || '') }; all(r, 'c').forEach(c => { const t = c.getAttribute('t'), v = all(c, 'v')[0]?.textContent; o[c.getAttribute('r').replace(/\d+/g, '')] = t === 's' ? ss[+v] : t === 'inlineStr' ? all(c, 't').map(x => x.textContent).join('') : t === 'str' ? v : v === undefined ? '' : +v; }); return o;
             }) }));
+        }
+        // Chuẩn hóa ô số của TCBS, dù là số thật, chữ, có số lẻ, có khoảng trắng, để trống hay gạch ngang
+        function tcbsNum(v) {
+            if (typeof v !== 'number') { let t = String(v ?? '').replace(/[\s\u00a0đ]/g, ''); if (!t || /^[-–—]+$/.test(t)) return '0'; if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); v = parseFloat(t.replace(/,/g, '')); if (isNaN(v)) return t; }
+            return Math.round(v).toLocaleString('en-US');
+        }
+        function tcbsPct(v) {
+            if (typeof v !== 'number') { const t = String(v ?? '').replace(/[\s\u00a0]/g, ''); if (!t || /^[-–—]+$/.test(t)) return '0'; const n = parseFloat(t.replace(',', '.')); if (isNaN(n)) return t; v = /%/.test(t) || n > 1 ? n / 100 : n; }
+            if (v > 1) v /= 100;
+            return v ? +(v * 100).toFixed(2) + '%' : '0';
         }
         // Một sheet -> chữ y như khi copy từ Excel (để dùng chung bộ đọc), kèm bản đọc thẳng từ ô để đối chiếu
         function tcbsSheet(rows) {
-            const num = v => typeof v === 'number' ? v.toLocaleString('en-US') : String(v ?? '').trim(), pct = v => typeof v === 'number' ? (v ? Math.round(v <= 1 ? v * 100 : v) + '%' : '0') : String(v ?? '').trim(), dash = f => v => !v || v === '-' ? '-' : f(v);
+            const num = tcbsNum, pct = tcbsPct, dash = f => v => !v || v === '-' ? '-' : f(v);
             const body = rows.filter(r => /^\d+$/.test(String(r.A ?? '').trim()) && /^[A-Z][A-Z0-9]{1,9}$/.test(String(r.B ?? '').trim()));
             const text = body.map(r => [r.A, String(r.B).trim(), num(r.C), pct(r.D), num(r.E), pct(r.F), num(r.G), r.H ?? '', dash(num)(r.I), dash(pct)(r.J), dash(num)(r.K), dash(pct)(r.L), ''].join('\t')).join('\n') + '\n';
             const stocks = extractSmartColumns(text, 'TCBS'), got = new Map(stocks.map(s => [s['Mã CK'], s])), n = v => numericValue(String(v ?? '')) || 0;
-            const live = body.filter(r => [num(r.C), pct(r.D), num(r.E), pct(r.F)].some(v => n(v) > 0)), codes = new Set(live.map(r => String(r.B).trim()));
+            // TCBS giữ dòng cũ rồi ghi thêm dòng mới của cùng mã ở phía dưới: dòng dưới cùng là số đang áp dụng
+            const twice = new Map(), final = new Map(); body.forEach(r => { const c = String(r.B).trim(); if (final.has(c)) twice.set(c, [...(twice.get(c) || [final.get(c)]), r]); final.set(c, r); });
+            const live = [...final.values()].filter(r => [num(r.C), pct(r.D), num(r.E), pct(r.F)].some(v => n(v) > 0)), codes = new Set(live.map(r => String(r.B).trim()));
             const diff = live.flatMap(r => { const c = String(r.B).trim(), s = got.get(c); return !s ? [] : [['Tỷ lệ cho vay', pct(r.F)], ['Giá chặn', num(r.E)]].filter(([f, v]) => n(s[f]) !== n(v)).map(([f, v]) => [c, f, s[f] || 'trống', v]); });
-            return { stocks, check: { cross: { n: stocks.length, lost: [...codes].filter(c => !got.has(c)), extra: [...got.keys()].filter(c => !codes.has(c)), diff: diff.slice(0, 40), used: [] } } };
+            // ghi lại ô có kiểu lạ để người dùng biết chỗ mà nhìn
+            const odd = live.filter(r => ['C', 'E'].some(k => typeof r[k] !== 'number') || ['D', 'F'].some(k => typeof r[k] !== 'number' && !/^\d+%$/.test(r[k] ?? ''))).map(r => String(r.B).trim());
+            const rowsOf = c => (twice.get(c) || [final.get(c)].filter(Boolean)).map(r => ({ n: r._n, d: /^\d\d\/\d\d\/\d{4}$/.test(String(r.H ?? '').trim()) ? String(r.H).trim() : '', hide: r._hide, l: pct(r.F), g: num(r.E), zero: [num(r.C), pct(r.D), num(r.E), pct(r.F)].every(v => !n(v)) }));
+            return { stocks, odd, rowsOf, check: { cross: { n: stocks.length, lost: [...codes].filter(c => !got.has(c)), extra: [...got.keys()].filter(c => !codes.has(c)), diff: diff.slice(0, 40), used: [] } } };
         }
         async function importTcbsExcel(file) {
             const st = document.getElementById('uploadStatus'), say = (ok, t) => { st.innerHTML = `<div class="alert alert-${ok ? 'success' : 'error'}">${t}</div>`; };
@@ -1763,8 +1779,8 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
                 // tên sheet là ngày áp dụng (2026_12_28); dòng "Dữ liệu cập nhật lúc" trong sheet chỉ là ngày TCBS soạn file
                 const sheets = (await readXlsx(file)).map(s => ({ ...s, d: s.name.match(/^(20\d\d)[_.\-](\d\d)[_.\-](\d\d)$/)?.slice(1).join('-') })).filter(s => s.d).sort((a, b) => a.d.localeCompare(b.d));
                 if (!sheets.length) return say(false, 'Không thấy sheet nào đặt tên theo ngày (dạng 2026_12_28). Nếu không phải file TCBS thì copy bảng rồi dán vào ô Nội dung.');
-                const top = sheets[sheets.length - 1].d, from = new Date(Date.parse(top) - 90 * 864e5).toISOString().slice(0, 10), use = sheets.filter(s => s.d >= from).slice(-15), vs = [];
-                for (const s of use) { const r = tcbsSheet(await s.rows()); if (r.stocks.length >= 10) vs.push({ date: s.d, dateSource: 'file', fileMonth: null, source: 'Excel', check: r.check, stocks: r.stocks }); }
+                const top = sheets[sheets.length - 1].d, from = new Date(Date.parse(top) - 90 * 864e5).toISOString().slice(0, 10), use = sheets.filter(s => s.d >= from).slice(-15), vs = [], odd = new Map(), rowsOf = new Map();
+                for (const s of use) { const r = tcbsSheet(await s.rows()); if (r.stocks.length >= 10) odd.set(s.d, r.odd), rowsOf.set(s.d, r.rowsOf), vs.push({ date: s.d, dateSource: 'file', fileMonth: null, source: 'Excel', check: r.check, stocks: r.stocks }); }
                 if (!vs.length) return say(false, 'Đọc được file nhưng không thấy mã nào. File có thể đã đổi mẫu, hãy copy bảng rồi dán vào ô Nội dung.');
                 // file đã có đủ các kỳ gần đây với ngày đúng: dựng lại TCBS từ kỳ cũ nhất trong file, bỏ các bản trước đó ghi theo ngày soạn file
                 const data = getData(), key = Object.keys(data).find(k => normalizeBrokerAlias(k) === 'tcbs') || 'TCBS', h = getHistory();
@@ -1772,8 +1788,16 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
                 Object.keys(h).forEach(c => { h[c] = h[c].filter(e => !(e.b === key && e.d >= vs[0].date)); if (!h[c].length) delete h[c]; }); saveHistory(h);
                 vs.forEach(v => recordHistory(key, v));
                 data[key] = vs.slice(-2); saveData(data);
-                const last = vs[vs.length - 1], bad = versionProblems(last);
+                const last = vs[vs.length - 1], prev = vs[vs.length - 2], bad = versionProblems(last), few = (odd.get(last.date) || []);
                 say(true, `Đã lưu ${last.stocks.length} mã TCBS, áp dụng ${viDate(last.date)}, kèm lịch sử ${vs.length} kỳ từ ${viDate(vs[0].date)}.`);
+                // chỉ nói về hai lần đổi gần nhất; mã bị loại thì chỉ rõ dòng nào trong sheet để người dùng tự đối chiếu
+                const code = x => (x.s || x)['Mã CK'] || x.code || x, names = l => l.slice(0, 15).map(x => esc(code(x))).join(', ') + (l.length > 15 ? ` và ${l.length - 15} mã khác` : '');
+                [vs.length - 1, vs.length - 2].filter(i => i > 0).forEach(i => {
+                    const v = vs[i], d = diffVersions(vs[i - 1], v), row = r => `dòng ${esc(r.n)}${r.hide ? ' (đang ẩn trong Excel)' : ''} ${r.zero ? 'cả 4 cột bằng 0' : `cho vay ${esc(r.l)}, giá ${esc(r.g)}`}${r.d ? ', áp dụng từ ' + esc(r.d) : ''}`;
+                    const why = d.removed.slice(0, 8).map(x => { const rs = rowsOf.get(v.date)(code(x)); return `<li>${esc(code(x))}: ${rs.length ? rs.map(row).join('; ') + (rs.length > 1 ? '. Tool lấy dòng dưới cùng' : '') : 'không còn dòng nào trong sheet'}</li>`; }).join('');
+                    st.innerHTML += `<div class="alert alert-success"><b>Kỳ ${viDate(v.date)} so với ${viDate(vs[i - 1].date)}:</b> ${[d.removed.length ? 'loại ' + names(d.removed) : '', d.added.length ? 'thêm ' + names(d.added) : '', d.changed.length ? `đổi ${d.changed.length} mã (${names(d.changed)})` : ''].filter(Boolean).join('; ') || 'không có thay đổi'}.${why ? `<ul style="margin:6px 0 0 18px">${why}</ul>` : ''}</div>`;
+                });
+                if (few.length && few.length <= 10) st.innerHTML += `<div class="alert alert-success">Có ô ghi khác kiểu, tool đã đọc được, nên nhìn lại một lần: ${few.map(k => { const x = last.stocks.find(z => z['Mã CK'] === k); return x ? `${esc(k)} cho vay ${esc(x['Tỷ lệ cho vay'] || 'trống')}, giá chặn ${esc(x['Giá chặn'] || 'trống')}` : esc(k) + ' (loại)'; }).join('; ')}</div>`;
                 st.innerHTML += bad.map(p => `<div class="alert alert-error">${esc(p)}</div>`).join('');
                 loadCatalog();
             } catch (err) { say(false, 'Không đọc được file Excel: ' + esc(err.message)); }
@@ -1841,7 +1865,7 @@ button:active{transform:scale(.98)}:focus-visible{outline:3px solid #ffc83d;outl
         }
 
         // ===== TIỆN ÍCH V11 =====
-        const PARSER_VERSION = 23; // tăng khi sửa parser để tự đọc lại các file đã nạp
+        const PARSER_VERSION = 24; // tăng khi sửa parser để tự đọc lại các file đã nạp
         const STALE_DAYS = 45;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const FIELDS = [['Tỷ lệ cho vay', 'Cho vay'], ['Giá chặn', 'Giá chặn'], ['Tỷ lệ TSBĐ', 'TSBĐ'], ['Quyền CK', 'Quyền']];
