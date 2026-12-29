@@ -146,7 +146,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-29T09:12:53.097Z",
+  "at": "2026-12-29T09:57:40.183Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -178,7 +178,7 @@
    },
    "Mirae Asset": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "1798534142460-DanhmucGDKQcapnhatwebsite2026.12.29.pdf",
     "notes": []
    },
