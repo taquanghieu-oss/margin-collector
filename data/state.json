@@ -162,13 +162,11 @@
   }
  ],
  "last": {
-  "at": "2026-12-30T16:31:54.835Z",
+  "at": "2026-12-30T20:43:25.865Z",
   "brokers": {
    "Vietcap": {
-    "ok": true,
-    "isNew": false,
-    "name": "Danh muc margin 04.09.2026 .pdf",
-    "notes": []
+    "ok": false,
+    "error": "Trang trả lỗi 400: https://www.vietcap.com.vn/tin-tuc/tin-ky-quy"
    },
    "KIS": {
     "ok": true,
@@ -187,14 +185,12 @@
     ]
    },
    "VPS": {
-    "ok": true,
-    "isNew": false,
-    "name": "VPS 11.2026",
-    "notes": []
+    "ok": false,
+    "error": "Trang không trả lời sau 90 giây"
    },
    "Mirae Asset": {
     "ok": true,
-    "isNew": true,
+    "isNew": false,
     "name": "1798624214701-DanhmucGDKQcapnhatwebsite2026.12.30.pdf",
     "notes": []
    },
