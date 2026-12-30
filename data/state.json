@@ -151,10 +151,18 @@
    "name": "48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
    "url": "https://mbs.com.vn/files/uploads/2026/12/48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
    "at": "2026-12-30T09:48:59.180Z"
+  },
+  {
+   "id": "Mirae Asset-fff4cd26b346",
+   "broker": "Mirae Asset",
+   "kind": "md",
+   "name": "1798624214701-DanhmucGDKQcapnhatwebsite2026.12.30.pdf",
+   "url": "https://www.masvn.com/api/attachment/file/1798624214701-DanhmucGDKQcapnhatwebsite2026.12.30.pdf",
+   "at": "2026-12-30T16:31:54.835Z"
   }
  ],
  "last": {
-  "at": "2026-12-30T09:48:59.180Z",
+  "at": "2026-12-30T16:31:54.835Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -186,15 +194,13 @@
    },
    "Mirae Asset": {
     "ok": true,
-    "isNew": false,
-    "name": "1798534142460-DanhmucGDKQcapnhatwebsite2026.12.29.pdf",
+    "isNew": true,
+    "name": "1798624214701-DanhmucGDKQcapnhatwebsite2026.12.30.pdf",
     "notes": []
    },
    "MBS": {
-    "ok": true,
-    "isNew": true,
-    "name": "48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "FPTS": {
     "ok": true,
@@ -221,10 +227,8 @@
     "notes": []
    },
    "KBSV": {
-    "ok": true,
-    "isNew": false,
-    "name": "KBSV 11.12.2026",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "LPBS": {
     "ok": false,
