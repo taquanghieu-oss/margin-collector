@@ -162,11 +162,13 @@
   }
  ],
  "last": {
-  "at": "2026-12-30T20:43:25.865Z",
+  "at": "2026-12-31T09:48:12.834Z",
   "brokers": {
    "Vietcap": {
-    "ok": false,
-    "error": "Trang trả lỗi 400: https://www.vietcap.com.vn/tin-tuc/tin-ky-quy"
+    "ok": true,
+    "isNew": false,
+    "name": "Danh muc margin 04.09.2026 .pdf",
+    "notes": []
    },
    "KIS": {
     "ok": true,
@@ -185,8 +187,10 @@
     ]
    },
    "VPS": {
-    "ok": false,
-    "error": "Trang không trả lời sau 90 giây"
+    "ok": true,
+    "isNew": false,
+    "name": "VPS 11.2026",
+    "notes": []
    },
    "Mirae Asset": {
     "ok": true,
@@ -195,8 +199,10 @@
     "notes": []
    },
    "MBS": {
-    "ok": false,
-    "error": "page.goto: Timeout 60000ms exceeded."
+    "ok": true,
+    "isNew": false,
+    "name": "48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
+    "notes": []
    },
    "FPTS": {
     "ok": true,
@@ -223,8 +229,10 @@
     "notes": []
    },
    "KBSV": {
-    "ok": false,
-    "error": "page.goto: Timeout 60000ms exceeded."
+    "ok": true,
+    "isNew": false,
+    "name": "KBSV 11.12.2026",
+    "notes": []
    },
    "LPBS": {
     "ok": false,
@@ -246,7 +254,7 @@
  },
  "toolVersion": 24,
  "ref": {
-  "at": "2026-12-30T09:48:59.180Z",
+  "at": "2026-12-31T09:48:12.834Z",
   "url": "https://reviewchungkhoan.com/margin/",
   "items": [],
   "lists": {
