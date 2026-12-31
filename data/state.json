@@ -159,16 +159,22 @@
    "name": "1798624214701-DanhmucGDKQcapnhatwebsite2026.12.30.pdf",
    "url": "https://www.masvn.com/api/attachment/file/1798624214701-DanhmucGDKQcapnhatwebsite2026.12.30.pdf",
    "at": "2026-12-30T16:31:54.835Z"
+  },
+  {
+   "id": "VBSE-e8a68598919f",
+   "broker": "VBSE",
+   "kind": "md",
+   "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-1.2027.pdf",
+   "url": "https://www.vbse.vn/wp-content/uploads/2026/12/Danh-muc-chung-khoan-giao-dich-ky-quy-thang-1.2027.pdf",
+   "at": "2026-12-31T16:19:10.987Z"
   }
  ],
  "last": {
-  "at": "2026-12-31T09:48:12.834Z",
+  "at": "2026-12-31T16:19:10.987Z",
   "brokers": {
    "Vietcap": {
-    "ok": true,
-    "isNew": false,
-    "name": "Danh muc margin 04.09.2026 .pdf",
-    "notes": []
+    "ok": false,
+    "error": "Trang trả lỗi 400: https://www.vietcap.com.vn/tin-tuc/tin-ky-quy"
    },
    "KIS": {
     "ok": true,
@@ -178,19 +184,13 @@
    },
    "VBSE": {
     "ok": true,
-    "isNew": false,
-    "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-12.2026.pdf",
-    "notes": [
-     "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-baf/",
-     "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-gex/",
-     "Thông báo điều chỉnh, cần sửa tay: https://www.vbse.vn/khach-hang-ca-nhan/vbse-danh-muc-chung-khoan-giao-dich-ky-quy-thang-12-2026-dieu-chinh-tlkq-dnp-va-svc/"
-    ]
+    "isNew": true,
+    "name": "Danh-muc-chung-khoan-giao-dich-ky-quy-thang-1.2027.pdf",
+    "notes": []
    },
    "VPS": {
-    "ok": true,
-    "isNew": false,
-    "name": "VPS 11.2026",
-    "notes": []
+    "ok": false,
+    "error": "Trang không trả lời sau 90 giây"
    },
    "Mirae Asset": {
     "ok": true,
@@ -199,10 +199,8 @@
     "notes": []
    },
    "MBS": {
-    "ok": true,
-    "isNew": false,
-    "name": "48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "FPTS": {
     "ok": true,
@@ -229,20 +227,16 @@
     "notes": []
    },
    "KBSV": {
-    "ok": true,
-    "isNew": false,
-    "name": "KBSV 11.12.2026",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "LPBS": {
     "ok": false,
     "error": "Trang trả lỗi 403: https://www.lpbs.com.vn/danh-muc-ky-quy-news33"
    },
    "VikkiBankS": {
-    "ok": true,
-    "isNew": false,
-    "name": "VikkiBankS 03.12.2026.pdf",
-    "notes": []
+    "ok": false,
+    "error": "Không thấy file danh mục trên https://vikkibanks.vn/dich-vu/giao-dich-ky-quy-danh-muc/danh-sach-chung-khoan-duoc-phep-giao-dich-ky-quy"
    },
    "EVS": {
     "ok": true,
