@@ -170,7 +170,7 @@
   }
  ],
  "last": {
-  "at": "2027-01-01T10:08:27.734Z",
+  "at": "2027-01-01T16:36:32.581Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -203,10 +203,8 @@
     "notes": []
    },
    "MBS": {
-    "ok": true,
-    "isNew": false,
-    "name": "48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "FPTS": {
     "ok": true,
