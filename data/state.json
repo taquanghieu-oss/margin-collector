@@ -170,7 +170,7 @@
   }
  ],
  "last": {
-  "at": "2026-12-31T20:53:51.468Z",
+  "at": "2027-01-01T10:08:27.734Z",
   "brokers": {
    "Vietcap": {
     "ok": true,
@@ -203,8 +203,10 @@
     "notes": []
    },
    "MBS": {
-    "ok": false,
-    "error": "page.goto: Timeout 60000ms exceeded."
+    "ok": true,
+    "isNew": false,
+    "name": "48.Danh-muc-DVTC-ap-dung-tu-29.12.26.pdf",
+    "notes": []
    },
    "FPTS": {
     "ok": true,
@@ -213,10 +215,8 @@
     "notes": []
    },
    "Yuanta": {
-    "ok": true,
-    "isNew": false,
-    "name": "YSVN_MarginStock_20261225.pdf",
-    "notes": []
+    "ok": false,
+    "error": "page.goto: Timeout 60000ms exceeded."
    },
    "DNSE": {
     "ok": true,
@@ -252,7 +252,7 @@
  },
  "toolVersion": 24,
  "ref": {
-  "at": "2026-12-31T09:48:12.834Z",
+  "at": "2027-01-01T10:08:27.734Z",
   "url": "https://reviewchungkhoan.com/margin/",
   "items": [],
   "lists": {
